@@ -25,7 +25,15 @@ test_that(".okx_validate_config validates required credentials", {
 test_that(".okx_datetime_to_ms parses expected timestamp format", {
   expect_equal(
     okxr:::.okx_datetime_to_ms("1970-01-01 00:00:01", tz = "UTC"),
-    1000L
+    "1000"
+  )
+  expect_equal(
+    okxr:::.okx_datetime_to_ms("2025-12-16 16:00:00", tz = "UTC"),
+    "1765900800000"
+  )
+  expect_equal(
+    okxr:::.okx_datetime_to_ms("2026-01-15 08:00:00", tz = "UTC"),
+    "1768464000000"
   )
   expect_null(okxr:::.okx_datetime_to_ms(NULL))
   expect_error(okxr:::.okx_datetime_to_ms("bad", tz = "UTC"), "parseable")

@@ -231,7 +231,8 @@
     )
   }
 
-  as.integer(as.numeric(timestamp) * 1000)
+  # Unix milliseconds exceed the 32-bit integer range for modern dates.
+  formatC(as.numeric(timestamp) * 1000, format = "f", digits = 0)
 }
 
 #' @keywords internal
