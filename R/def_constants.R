@@ -170,7 +170,8 @@ set_okxr_options <- function(raw_data = NULL, timeout = NULL, max_retries = NULL
     "alias", "ruleType", "instCategory", "seriesId", "maxPlatOILmt",
     "maxPlatOICoinLmt", "longPosRemainingQuota", "shortPosRemainingQuota",
     "initPxLmtPct", "floatPxLmtPct", "maxPxLmtPct", "elp", "rpi",
-    "rpiMinLevel", "rpiMinPxBand", "preMktSwTime", "capStrike", "hitDir"
+    "rpiMinLevel", "rpiMinPxBand", "preMktSwTime", "capStrike", "hitDir",
+    "tradeQuoteCcyList"
   ),
   formal = c(
     "Instrument type", "Instrument ID", "Underlying", "Instrument family",
@@ -187,7 +188,7 @@ set_okxr_options <- function(raw_data = NULL, timeout = NULL, max_retries = NULL
     "Deprecated ELP maker permission", "RPI maker permission",
     "RPI minimum price-level spacing", "RPI minimum price-band spacing",
     "Pre-market switch time", "Event-contract cap strike",
-    "Event-contract hit direction"
+    "Event-contract hit direction", "Supported trading quote currencies (JSON array)"
   ),
   type = c(
     "string", "string", "string", "string", "string", "string", "string",
@@ -195,7 +196,7 @@ set_okxr_options <- function(raw_data = NULL, timeout = NULL, max_retries = NULL
     "numeric", "numeric", "numeric", "string", "string", "string", "string",
     "string", "string", "numeric", "numeric", "numeric", "numeric",
     "numeric", "numeric", "numeric", "string", "string", "numeric",
-    "numeric", "time", "string", "string"
+    "numeric", "time", "string", "string", "string"
   ),
   stringsAsFactors = FALSE
 )
@@ -355,6 +356,14 @@ set_okxr_options <- function(raw_data = NULL, timeout = NULL, max_retries = NULL
 )
 
 .api_POST_specs <- list(
+
+  account_activate_feature = list(
+    okx_path = "/api/v5/account/activate-feature",
+    parser_schema = data.frame(
+      okx = character(), formal = character(), type = character()
+    ),
+    parser_mode = "named"
+  ),
   
   #----account_set_leverage----
   account_set_leverage = list(
@@ -1711,6 +1720,17 @@ set_okxr_options <- function(raw_data = NULL, timeout = NULL, max_retries = NULL
     parser_mode = "named"
   ),
 
+  public_delta_hedge_currencies = list(
+    okx_path = "/api/v5/public/delta-hedge-currencies",
+    parser_schema = data.frame(
+      okx = c("ccy", "hedgeCcy"),
+      formal = c("Currency", "Delta hedge currencies (JSON array)"),
+      type = c("string", "string"),
+      stringsAsFactors = FALSE
+    ),
+    parser_mode = "named"
+  ),
+
   #----public_underlying----
   public_underlying = list(
     okx_path = "/api/v5/public/underlying",
@@ -2232,6 +2252,28 @@ set_okxr_options <- function(raw_data = NULL, timeout = NULL, max_retries = NULL
   parser_mode = "named"
 )
 
+.api_GET_specs$affiliate_invitee_list <- list(
+  okx_path = "/api/v5/affiliate/invitee/list",
+  parser_schema = data.frame(
+    okx = c("uid", "country", "joinTime", "firstTradeTime", "channelName", "kycStatus", "totalVol", "totalCommission", "isCompliant"),
+    formal = c("Invitee UID", "Country", "Relationship start time", "First trade time", "Affiliate channel", "KYC status", "Lifetime trading volume (USDT)", "Lifetime commission (USDT)", "Compliant in region"),
+    type = c("string", "string", "time", "time", "string", "string", "string", "string", "logical"),
+    stringsAsFactors = FALSE
+  ),
+  parser_mode = "named"
+)
+
+.api_GET_specs$affiliate_invitee_detail <- list(
+  okx_path = "/api/v5/affiliate/invitee/detail",
+  parser_schema = data.frame(
+    okx = c("inviteeLevel", "joinTime", "firstTradeTime", "level", "depAmt", "wdAmt", "totalVol", "volPeriod", "totalCommission"),
+    formal = c("Invitee level", "Relationship start time", "First trade time", "Trading fee level", "Lifetime deposits (USDT)", "Lifetime withdrawals (USDT)", "Lifetime trading volume (USDT)", "Selected-period trading volume (USDT)", "Lifetime commission (USDT)"),
+    type = c("string", "time", "time", "string", "string", "string", "string", "string", "string"),
+    stringsAsFactors = FALSE
+  ),
+  parser_mode = "named"
+)
+
 .public_GET_spec_names <- c(
   "market_ticker",
   "market_tickers",
@@ -2257,6 +2299,7 @@ set_okxr_options <- function(raw_data = NULL, timeout = NULL, max_retries = NULL
   "public_event_contract_events",
   "public_event_contract_markets",
   "public_mm_instrument_types",
+  "public_delta_hedge_currencies",
   "public_underlying",
   "public_estimated_price",
   "public_delivery_exercise_history",

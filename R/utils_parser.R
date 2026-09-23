@@ -24,6 +24,8 @@
 #'   \code{schema$okx}, plus an \code{extra} JSON column for unrecognised named
 #'   response fields, and attaches variable labels as
 #'   \code{attr(DT, "var_labels")} (a named character vector \code{formal} by \code{okx}).
+#'   If the response includes \code{totalPage}, the \code{total_page}
+#'   attribute contains that page count as an integer.
 #'   Returns \code{NULL} if \code{$data} is empty. API and parsing failures
 #'   raise an \code{okxr_api_error} condition.
 #'
@@ -157,6 +159,10 @@
               return(as.character(jsonlite::toJSON(raw_val, auto_unbox = TRUE)))
             }
 
+            if (length(raw_val) != 1L) {
+              return(as.character(jsonlite::toJSON(raw_val, auto_unbox = FALSE)))
+            }
+
             as.character(raw_val)
           },
           character(1)
@@ -196,6 +202,10 @@
       )
     }
     DT <- data.table::as.data.table(cols)
+
+    if (!is.null(parsed$totalPage)) {
+      attr(DT, "total_page") <- suppressWarnings(as.integer(parsed$totalPage))
+    }
 
     labels <- stats::setNames(col_names, okx_keys)
     if (mode == "named") labels <- c(labels, extra = "Unrecognised OKX response fields (JSON)")

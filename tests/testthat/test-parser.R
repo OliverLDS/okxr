@@ -58,7 +58,9 @@ test_that(".make_parser handles API failures, empty data, and list-valued fields
   expect_null(parser(mock_okx_response(list()), tz = "UTC"))
 
   parsed <- parser(mock_okx_response(list(list(asks = list(list("1", "2"))))), tz = "UTC")
-  expect_match(parsed$data_dt$asks, "\\[")
+  decoded <- jsonlite::fromJSON(parsed$data_dt$asks)
+  expect_equal(dim(decoded), c(1L, 2L))
+  expect_equal(as.vector(decoded), c("1", "2"))
 })
 
 test_that(".make_parser raises a structured error for malformed responses", {
@@ -104,4 +106,33 @@ test_that(".make_parser retains unknown named fields in extra", {
 test_that("current instrument and fee schemas retain RPI fields", {
   expect_true(all(c("rpi", "rpiMinLevel", "rpiMinPxBand", "preMktSwTime") %in% okxr:::.instrument_schema$okx))
   expect_true("rpiMaker" %in% okxr:::.api_GET_specs$account_trade_fee$parser_schema$okx)
+})
+
+test_that("Delta hedge arrays and Affiliate page metadata survive parsing", {
+  delta <- okxr:::.make_parser(
+    okxr:::.api_GET_specs$public_delta_hedge_currencies$parser_schema,
+    mode = "named"
+  )
+  parsed <- delta(mock_okx_response(list(list(ccy = "ETH", hedgeCcy = list("BETH", "ETH2")))), tz = "UTC")
+  expect_equal(jsonlite::fromJSON(parsed$data_dt$hedgeCcy), c("BETH", "ETH2"))
+
+  affiliate <- okxr:::.make_parser(
+    okxr:::.api_GET_specs$affiliate_invitee_list$parser_schema,
+    mode = "named"
+  )
+  response <- mock_http_response(body = list(
+    code = "0", msg = "", totalPage = "5",
+    data = list(list(uid = "123", joinTime = "1000", futureField = "kept"))
+  ))
+  result <- affiliate(response, tz = "UTC")$data_dt
+  expect_equal(result$uid, "123")
+  expect_equal(attr(result, "total_page"), 5L)
+  expect_match(result$extra, "futureField")
+
+  instruments <- okxr:::.make_parser(okxr:::.instrument_schema, mode = "named")
+  instrument <- instruments(
+    mock_okx_response(list(list(instId = "BTC-USDC", tradeQuoteCcyList = list("USD", "USDC")))),
+    tz = "UTC"
+  )$data_dt
+  expect_equal(jsonlite::fromJSON(instrument$tradeQuoteCcyList), c("USD", "USDC"))
 })

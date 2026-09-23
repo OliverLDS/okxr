@@ -1,0 +1,16 @@
+{
+  "reviewed_at": "2026-09-24",
+  "source": "https://www.okx.com/docs-v5/log_en/",
+  "latest_dated_entry": "2026-09-15",
+  "upcoming_notice_updated": "2026-09-11",
+  "changes": [
+    {"date": "2026-08-03", "identifier": "affiliate-invitee-filters", "required_endpoints": ["affiliate_invitee_list", "affiliate_invitee_detail"]},
+    {"date": "2026-08-06", "identifier": "historical-market-data-range", "scope": "endpoint-not-wrapped"},
+    {"date": "2026-08-11", "identifier": "rpi-spacing", "scope": "server-side-rule"},
+    {"date": "2026-08-18", "identifier": "rpi-minimum", "scope": "superseded-by-2026-09-15"},
+    {"date": "2026-08-20", "identifier": "websocket-order-events", "scope": "websocket-not-supported"},
+    {"date": "2026-08-26", "identifier": "delta-hedge-currencies", "required_endpoints": ["public_delta_hedge_currencies"]},
+    {"date": "2026-09-15", "identifier": "rpi-minimum-current", "scope": "server-side-rule"},
+    {"date": "2026-09-11", "identifier": "usd-spot-migration", "required_endpoints": ["account_activate_feature"]}
+  ]
+}

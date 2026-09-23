@@ -53,7 +53,10 @@ amendment fails.}
 RPI liquidity.}
 
 \item{rpi_px_round}{Optional logical. Whether an invalid RPI maker price is
-rounded to the nearest valid non-crossing price.}
+rounded to the nearest valid non-crossing price. For RPI orders, OKX
+rechecks the minimum notional value when `new_sz` is supplied and rejects
+an undersized amendment with code `54051`; price-only amendments are not
+rechecked against that minimum.}
 
 \item{config}{A list with API credentials.}
 

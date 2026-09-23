@@ -1,3 +1,23 @@
+#' Activate USDC spot order book trading
+#'
+#' Activate the USDC order book feature for the authenticated account before
+#' placing orders on affected `Crypto-USDC` spot instruments. Activation is
+#' account-specific; master and sub-accounts must activate separately. Accounts
+#' already trading USDC instruments do not need to call this endpoint.
+#'
+#' @param config A list containing API credentials for the account to activate.
+#' @param tz Time zone for parsing timestamps, if any.
+#' @return `NULL` on success because OKX returns an empty `data` array. Raises
+#'   `okxr_api_error` on API or HTTP failure. Called for an account side effect.
+#' @export
+post_account_activate_usdc_trading <- function(config, tz = .okx_default_tz) {
+  .posts$account_activate_feature(
+    body_list = list(feature = "1"),
+    tz = tz,
+    config = config
+  )
+}
+
 #' Set Account Leverage
 #'
 #' Sets the leverage level for a specific trading instrument and margin mode.

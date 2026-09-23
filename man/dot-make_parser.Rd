@@ -32,6 +32,8 @@ A function with signature \code{function(res, tz)} where:
   \code{schema$okx}, plus an \code{extra} JSON column for unrecognised named
   response fields, and attaches variable labels as
   \code{attr(DT, "var_labels")} (a named character vector \code{formal} by \code{okx}).
+  If the response includes \code{totalPage}, the \code{total_page}
+  attribute contains that page count as an integer.
   Returns \code{NULL} if \code{$data} is empty. API and parsing failures
   raise an \code{okxr_api_error} condition.
 }

@@ -1,60 +1,30 @@
-## R CMD check results
+## Release status
 
-Local checks:
+Version 0.5.1 is a GitHub release, not a CRAN submission. CRAN published
+version 0.4.8 when checked on September 24, 2026. Update these notes and run
+remote CRAN preflight for the exact source tarball before any future CRAN
+submission.
 
-* `devtools::document()` and `devtools::test()`: 0 failures, 0 warnings,
-  0 skipped, 295 passed
-* `R CMD build .`: completed successfully and built `okxr_0.5.0.tar.gz`
-* `LC_ALL=C R CMD check okxr_0.5.0.tar.gz --no-manual`: Status OK
+## Local checks for 0.5.1
 
-GitHub Actions manual `CRAN preflight` on `main`:
+* `devtools::document()` and `devtools::test()`: 318 passed, 0 failures,
+  0 warnings, 0 skipped.
+* `R CMD build .`: built `okxr_0.5.1.tar.gz` successfully.
+* `LC_ALL=C R CMD check okxr_0.5.1.tar.gz --no-manual`: Status OK on local
+  macOS with R 4.2.3.
 
-* Workflow status: success
-* Run: 30790886419
-* Commit: 6647744 (`release: v0.5.0`)
-* Runs `R CMD check --as-cran` on Ubuntu latest with R devel and TinyTeX.
-* All package, Rd, example, and test checks passed. The workflow uploads
-  `okxr.Rcheck` regardless of check outcome.
+These are local checks only. No R-devel or PDF-manual preflight has been run
+for 0.5.1.
 
-## Known PDF manual diagnostic
+## Prior PDF manual diagnostic
 
-The R-devel/TinyTeX preflight reports one PDF-manual WARNING from the first
-LaTeX pass:
+The 0.5.0 R-devel/TinyTeX preflight reported a first-pass `rerunfilecheck`
+warning for `Rd2.out`; its second LaTeX pass reported the file unchanged.
+That diagnostic does not establish the 0.5.1 manual status.
 
-```text
-Package rerunfilecheck Warning: File `Rd2.out' has changed.
-Rerun to get outlines right.
-```
+## Recent changes
 
-The captured second pass resolves it:
-
-```text
-Package rerunfilecheck Info: File `Rd2.out' has not changed.
-```
-
-The manual-without-index check passes. The remaining two NOTEs are the runner
-not having `tidy` and the resulting `okxr-manual.tex` file. No Rd syntax,
-line-width, usage, documentation mismatch, example, or test issue remains.
-
-## Test environments
-
-* Local macOS, R 4.2.3
-* GitHub Actions configured for macOS latest, Windows latest, Ubuntu latest,
-  R release
-* GitHub Actions manual CRAN preflight, Ubuntu latest, R devel
-
-## Submission notes
-
-This release updates the package version from 0.4.8 to 0.5.0. It is a
-client-contract hardening release: request failures now raise structured
-`okxr_api_error` conditions rather than warning and returning `NULL`; retries
-are opt-in; cursor pagination is available; and unknown named response fields
-are retained in an `extra` JSON column. The NEWS and README document the
-breaking error-handling change and a `tryCatch()` migration pattern.
-
-Runnable examples and tests do not require live credentials, do not call live
-trading endpoints, and do not perform account side effects.
-
-## Reverse dependencies
-
-There are no known reverse dependencies.
+Version 0.5.1 adds compatibility for the September 2026 OKX USD spot pair
+migration, Delta hedge currency lookup, Affiliate invitee queries, and current
+RPI rules. The README and NEWS describe the changed API behavior. Examples and
+tests do not require live credentials or perform account side effects.

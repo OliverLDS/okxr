@@ -23,4 +23,7 @@ A `data.frame` with JSON-encoded `asks` and `bids` columns plus
 }
 \description{
 Retrieve the RPI order book for an instrument.
+OKX's August 2026 spacing and visibility rules reference visible opposite
+side RPI orders; hidden RPI orders are excluded from the cross and price
+level checks. The `books-rpi` depth reflects the resulting visibility.
 }

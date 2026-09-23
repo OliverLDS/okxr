@@ -28,6 +28,9 @@ test_that("GET wrappers build expected query strings", {
       public_event_contract_events = function(query_string, config, tz) query_string,
       public_event_contract_markets = function(query_string, config, tz) query_string,
       public_mm_instrument_types = function(query_string, config, tz) query_string,
+      public_delta_hedge_currencies = function(query_string, config, tz) query_string,
+      affiliate_invitee_list = function(query_string, config, tz) query_string,
+      affiliate_invitee_detail = function(query_string, config, tz) query_string,
       public_underlying = function(query_string, config, tz) query_string,
       public_estimated_price = function(query_string, config, tz) query_string,
       public_delivery_exercise_history = function(query_string, config, tz) query_string,
@@ -196,6 +199,8 @@ test_that("GET wrappers build expected query strings", {
     okxr::get_public_mm_instrument_types(inst_type = "SWAP", inst_id = "BTC-USDT-SWAP"),
     "?instType=SWAP&instId=BTC-USDT-SWAP"
   )
+  expect_equal(okxr::get_public_delta_hedge_currencies(ccy = "ETH"), "?ccy=ETH")
+  expect_equal(okxr::get_public_delta_hedge_currencies(), "")
   expect_equal(
     okxr::get_public_underlying(inst_type = "FUTURES"),
     "?instType=FUTURES"
@@ -571,6 +576,22 @@ test_that("GET wrappers build expected query strings", {
     okxr::get_trade_account_rate_limit(config = cfg),
     ""
   )
+  expect_equal(
+    okxr::get_affiliate_invitee_list(uid = "123,456", join_time_begin = "1000", join_time_end = "2000", config = cfg),
+    "?uid=123%2C456&joinTimeBegin=1000&joinTimeEnd=2000"
+  )
+  expect_equal(
+    okxr::get_affiliate_invitee_detail(uid = "123", period_type = "last_30d", config = cfg),
+    "?uid=123&periodType=last_30d"
+  )
+  expect_error(
+    okxr::get_affiliate_invitee_list(join_time_begin = "1000", config = cfg),
+    "Supply both"
+  )
+  expect_error(
+    okxr::get_affiliate_invitee_list(period_type = "custom", config = cfg),
+    "Supply both"
+  )
 })
 
 test_that("post_trade_order preserves supplied client order id", {
@@ -600,6 +621,7 @@ test_that("post_trade_order preserves supplied client order id", {
     rpi_taker_access = TRUE,
     rpi_px_round = TRUE,
     slippage_pct = "0.01",
+    trade_quote_ccy = "USD",
     config = cfg
   )
 
@@ -607,6 +629,7 @@ test_that("post_trade_order preserves supplied client order id", {
   expect_equal(body$rpiTakerAccess, "true")
   expect_true(body$rpiPxRound)
   expect_equal(body$slippagePct, "0.01")
+  expect_equal(body$tradeQuoteCcy, "USD")
 })
 
 test_that("trade wrappers enforce RPI migration rules", {
@@ -875,6 +898,7 @@ test_that("account POST wrappers build expected request bodies", {
   assign(
     ".posts",
     list(
+      account_activate_feature = function(body_list, tz, config) body_list,
       account_set_position_mode = function(body_list, tz, config) body_list,
       account_set_fee_type = function(body_list, tz, config) body_list,
       account_set_greeks = function(body_list, tz, config) body_list,
@@ -887,6 +911,8 @@ test_that("account POST wrappers build expected request bodies", {
   )
 
   cfg <- list(api_key = "key", secret_key = "secret", passphrase = "pass")
+
+  expect_equal(okxr::post_account_activate_usdc_trading(config = cfg), list(feature = "1"))
 
   pos_mode_body <- okxr::post_account_set_position_mode(
     pos_mode = "long_short_mode",

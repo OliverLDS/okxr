@@ -241,8 +241,14 @@
 #'   liquidity.
 #' @param rpi_px_round Optional logical. Whether an invalid RPI maker price is
 #'   rounded to the nearest valid non-crossing price.
+#'   RPI maker orders must also meet OKX's minimum notional value (as of
+#'   September 15, 2026: 500 USD SPOT, 2,000 USD FUTURES, 5,000 USD SWAP).
+#'   Smaller orders are rejected by OKX with code `54051`.
 #' @param slippage_pct Optional maximum acceptable slippage for SPOT and margin
 #'   market orders.
+#' @param trade_quote_ccy Optional trading quote currency. When migrating an
+#'   affected `Crypto-USD` spot instrument to `Crypto-USDC`, set `"USD"` to keep
+#'   trading in USD; omitting this field defaults to the instrument quote currency.
 #' @param config A list with API credentials: \code{api_key}, \code{secret_key}, \code{passphrase}.
 #' @param tz Timezone for parsing any timestamps (default: \code{"Asia/Hong_Kong"}).
 #'
@@ -266,7 +272,8 @@ post_trade_order <- function(
   rpi_px_round = NULL,
   slippage_pct = NULL,
   config,
-  tz = .okx_default_tz
+  tz = .okx_default_tz,
+  trade_quote_ccy = NULL
 ) {
   if (is.null(cl_ord_id)) {
     cl_ord_id <- .okx_generate_client_order_id()
@@ -287,7 +294,8 @@ post_trade_order <- function(
     is_elp_taker_access = is_elp_taker_access,
     rpi_taker_access = rpi_taker_access,
     rpi_px_round = rpi_px_round,
-    slippage_pct = slippage_pct
+    slippage_pct = slippage_pct,
+    trade_quote_ccy = trade_quote_ccy
   )
 
   .posts$trade_order(body_list = body_list, tz = tz, config = config)
@@ -338,7 +346,7 @@ post_trade_close_position <- function(inst_id, mgn_mode, pos_side, tz = .okx_def
 #' Submit multiple trade orders in one request.
 #'
 #' @param orders List of order specs using the snake_case names from
-#'   [post_trade_order()].
+#'   [post_trade_order()]. Each order may include `trade_quote_ccy`.
 #' @param config A list with API credentials.
 #' @param tz Timezone for parsing response timestamps.
 #'
@@ -413,7 +421,10 @@ post_trade_cancel_batch_orders <- function(
 #' @param rpi_taker_access Optional logical. Whether the amended order can take
 #'   RPI liquidity.
 #' @param rpi_px_round Optional logical. Whether an invalid RPI maker price is
-#'   rounded to the nearest valid non-crossing price.
+#'   rounded to the nearest valid non-crossing price. For RPI orders, OKX
+#'   rechecks the minimum notional value when `new_sz` is supplied and rejects
+#'   an undersized amendment with code `54051`; price-only amendments are not
+#'   rechecked against that minimum.
 #' @param config A list with API credentials.
 #' @param tz Timezone for parsing response timestamps.
 #'

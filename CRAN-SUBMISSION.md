@@ -1,7 +1,11 @@
 # CRAN Submission Checklist
 
-This file tracks final manual checks before the first CRAN submission. It is
-kept in the repository for release management and excluded from package builds.
+This file tracks manual checks before a future CRAN submission. It is kept in
+the repository for release management and excluded from package builds.
+
+The `v0.5.1` tag is a GitHub release; it is not a CRAN submission. Update the
+check results and `cran-comments.md` for the exact source tarball before a
+separate CRAN submission.
 
 ## Required Before Submission
 

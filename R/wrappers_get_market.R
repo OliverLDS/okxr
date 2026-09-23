@@ -206,6 +206,9 @@ get_market_books <- function(
 #' Get RPI order book
 #'
 #' Retrieve the RPI order book for an instrument.
+#' OKX's August 2026 spacing and visibility rules reference visible opposite
+#' side RPI orders; hidden RPI orders are excluded from the cross and price
+#' level checks. The `books-rpi` depth reflects the resulting visibility.
 #'
 #' @param inst_id Character. Instrument ID, e.g. `"BTC-USDT-SWAP"`.
 #' @param sz Integer or `NULL`. Order book depth. If `NULL`, OKX uses its
@@ -561,6 +564,22 @@ get_public_event_contract_markets <- function(series_id, event_id = NULL, inst_i
 get_public_mm_instrument_types <- function(inst_type = NULL, inst_id = NULL, config = NULL, tz = .okx_default_tz) {
   query_string <- .okx_build_query(instType = inst_type, instId = inst_id)
   .gets$public_mm_instrument_types(query_string = query_string, config = config, tz = tz)
+}
+
+#' Get Delta hedge currencies
+#'
+#' Retrieve currencies that share an underlying asset, such as `ETH` and
+#' `BETH`. This is a public OKX REST endpoint.
+#'
+#' @param ccy Optional currency filter. If `NULL`, return all mappings.
+#' @param config Optional public request options; credentials are not required.
+#' @param tz Time zone for parsing timestamps, if any.
+#' @return A `data.frame` with `ccy` and `hedgeCcy`. `hedgeCcy` is a JSON array
+#'   of currencies that can hedge `ccy`; returns `NULL` when no rows are found.
+#' @export
+get_public_delta_hedge_currencies <- function(ccy = NULL, config = NULL, tz = .okx_default_tz) {
+  query_string <- .okx_build_query(ccy = ccy)
+  .gets$public_delta_hedge_currencies(query_string = query_string, config = config, tz = tz)
 }
 
 #' Get underlying list

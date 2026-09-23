@@ -21,7 +21,8 @@ post_trade_order(
   rpi_px_round = NULL,
   slippage_pct = NULL,
   config,
-  tz = .okx_default_tz
+  tz = .okx_default_tz,
+  trade_quote_ccy = NULL
 )
 }
 \arguments{
@@ -54,7 +55,10 @@ post_trade_order(
 liquidity.}
 
 \item{rpi_px_round}{Optional logical. Whether an invalid RPI maker price is
-rounded to the nearest valid non-crossing price.}
+rounded to the nearest valid non-crossing price.
+RPI maker orders must also meet OKX's minimum notional value (as of
+September 15, 2026: 500 USD SPOT, 2,000 USD FUTURES, 5,000 USD SWAP).
+Smaller orders are rejected by OKX with code `54051`.}
 
 \item{slippage_pct}{Optional maximum acceptable slippage for SPOT and margin
 market orders.}
@@ -62,6 +66,10 @@ market orders.}
 \item{config}{A list with API credentials: \code{api_key}, \code{secret_key}, \code{passphrase}.}
 
 \item{tz}{Timezone for parsing any timestamps (default: \code{"Asia/Hong_Kong"}).}
+
+\item{trade_quote_ccy}{Optional trading quote currency. When migrating an
+affected `Crypto-USD` spot instrument to `Crypto-USDC`, set `"USD"` to keep
+trading in USD; omitting this field defaults to the instrument quote currency.}
 }
 \value{
 A \code{data.frame} containing fields like order ID, client order ID, and timestamp.

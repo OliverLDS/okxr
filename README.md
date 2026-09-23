@@ -2,14 +2,15 @@
 
 `okxr` is an R package for working with the OKX REST API from R. It provides
 typed wrappers for market data, account endpoints, asset history, trading, and
-copy trading, with shared request signing and schema-based response parsing.
+copy trading, and affiliate invitee data, with shared request signing and
+schema-based response parsing.
 
 ## Status
 
 `okxr` is available on CRAN. Install the stable release from CRAN or use the
 GitHub repository for development versions between CRAN releases.
 
-Current development release: `v0.5.0`
+Current GitHub release: `v0.5.1`. CRAN currently publishes `0.4.8`.
 
 ## Installation
 
@@ -31,7 +32,8 @@ devtools::install_github("OliverLDS/okxr")
 * Signed OKX REST requests with HMAC authentication
 * Typed parsing into tabular R objects with variable labels
 * Shared internal GET/POST generators backed by endpoint specs
-* User-facing wrappers for account, asset, market, trade, and copy-trading APIs
+* User-facing wrappers for account, asset, market, trade, copy-trading, and
+  affiliate APIs
 * Configurable raw vs parsed return mode via `set_okxr_options()`
 * Structured `okxr_api_error` conditions with endpoint and request metadata
 * Opt-in retries for transient HTTP failures and reusable cursor pagination
@@ -65,6 +67,34 @@ config <- list(
   retry_base_delay = 1
 )
 ```
+
+## USD spot pair migration
+
+OKX is migrating affected `Crypto-USD` spot instruments to `Crypto-USDC`.
+Use the new instrument ID after the announced delisting on September 30, 2026.
+If you want to keep trading with USD, explicitly pass `trade_quote_ccy = "USD"`
+when placing orders. Otherwise OKX defaults to the quote currency in the new
+instrument ID (USDC). Check `tradeQuoteCcyList` from
+`get_account_instruments()` for the account and instrument before ordering.
+Accounts that have not traded USDC instruments must first call
+`post_account_activate_usdc_trading(config = config)`; each master or
+sub-account activates separately. This call changes account state.
+
+```r
+instruments <- get_account_instruments(
+  inst_type = "SPOT", inst_id = "BTC-USDC", config = config
+)
+jsonlite::fromJSON(instruments$tradeQuoteCcyList[[1]])
+# After checking the supported quote currencies and activating if needed:
+post_trade_order(
+  inst_id = "BTC-USDC", td_mode = "cash", side = "buy",
+  ord_type = "limit", sz = "0.001", px = "50000",
+  trade_quote_ccy = "USD", config = config
+)
+```
+
+The order example submits a real order; adapt it to your account and use demo
+trading when testing. See the [OKX migration notice](https://www.okx.com/docs-v5/log_en/#upcoming-changes-okx-to-migrate-usd-spot-trading-pairs).
 
 ## Return values
 
@@ -172,6 +202,7 @@ bills <- okx_paginate(
 | public | GET | `get_public_event_contract_events()` |
 | public | GET | `get_public_event_contract_markets()` |
 | public | GET | `get_public_mm_instrument_types()` |
+| public | GET | `get_public_delta_hedge_currencies()` |
 | public | GET | `get_public_underlying()` |
 | public | GET | `get_public_estimated_price()` |
 | public | GET | `get_public_estimated_settlement_info()` |
@@ -215,6 +246,7 @@ bills <- okx_paginate(
 | account | GET | `get_account_spot_borrow_repay_history()` |
 | account | GET | `get_account_bills()` |
 | account | POST | `post_account_set_leverage()` |
+| account | POST | `post_account_activate_usdc_trading()` |
 | account | POST | `post_account_set_position_mode()` |
 | account | POST | `post_account_set_fee_type()` |
 | account | POST | `post_account_set_greeks()` |
@@ -277,6 +309,8 @@ bills <- okx_paginate(
 | copy trading | GET | `get_copy_trade_public_weekly_pnl()` |
 | copy trading | GET | `get_copy_trade_profit_sharing_details()` |
 | copy trading | GET | `get_copy_trade_total_profit_sharing()` |
+| affiliate | GET | `get_affiliate_invitee_list()` |
+| affiliate | GET | `get_affiliate_invitee_detail()` |
 
 ## Release notes
 

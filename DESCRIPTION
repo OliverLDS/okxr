@@ -10,7 +10,7 @@ Author: Oliver Zhou [aut, cre],
 Maintainer: Oliver Zhou <oliver.yxzhou@gmail.com>
 Description: Provides lightweight R wrappers for the 'OKX' REST API, covering 
     endpoints for market data, trading, account management, asset balances, 
-    and copy trading. The upstream API reference is available at
+    copy trading, and affiliate data. The upstream API reference is available at
     <https://www.okx.com/docs-v5/en/>.
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -39,6 +39,7 @@ Collate:
     wrappers_get_account.R
     wrappers_get_trade.R
     wrappers_get_copy_trade.R
+    wrappers_get_affiliate.R
     wrappers_post_asset.R
     wrappers_post_configure.R
     wrappers_post_trade.R

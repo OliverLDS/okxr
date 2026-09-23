@@ -1,5 +1,21 @@
 # okxr news
 
+## okxr 0.5.1
+
+* Fixed overflow when converting OKX millisecond timestamps to pagination
+  cursors.
+* Exposed `trade_quote_ccy` on single order placement and retained
+  `tradeQuoteCcyList` in instrument responses for the September 2026 USD spot
+  pair migration. Added `post_account_activate_usdc_trading()` for accounts
+  that need the USDC trading feature enabled.
+* Added public Delta hedge currency mappings and affiliate invitee list/detail
+  queries, including the August 2026 invitee filters and period volume field.
+* Documented the September 15 RPI minimum order values and August changes to
+  RPI spacing and order event timing. The latter affects WebSocket clients,
+  which are outside this REST package.
+* Reviewed the OKX API changelog through September 15, 2026, plus its upcoming
+  USD pair migration notice updated September 11, 2026.
+
 ## okxr 0.5.0
 
 * Added structured `okxr_api_error` conditions for transport, HTTP, API, and

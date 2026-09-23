@@ -8,11 +8,12 @@
 \description{
 `okxr` provides lightweight wrappers for selected OKX REST API endpoints,
 including market data, account information, asset metadata, order-book trade
-queries, trading actions, and copy-trading endpoints.
+queries, trading actions, copy-trading endpoints, and affiliate invitee data.
 }
 \details{
 Public market and public reference endpoints can be called without
-credentials. Private account, asset, trade, and copy-trading endpoints require
+credentials. Private account, asset, trade, copy-trading, and affiliate
+endpoints require
 an OKX API credential list with `api_key`, `secret_key`, and `passphrase`
 entries.
 
