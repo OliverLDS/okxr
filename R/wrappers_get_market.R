@@ -582,6 +582,90 @@ get_public_delta_hedge_currencies <- function(ccy = NULL, config = NULL, tz = .o
   .gets$public_delta_hedge_currencies(query_string = query_string, config = config, tz = tz)
 }
 
+#' Get historical market data file listings
+#'
+#' Query downloadable OKX historical data archives. This endpoint returns
+#' metadata and URLs; it does not download the ZIP files or return candle rows.
+#'
+#' @param module Data module: `"1"` trades, `"2"` one-minute candles, `"3"`
+#'   funding rates, `"4"` 400-level books, `"5"` 5000-level books, `"6"`
+#'   50-level books, or `"11"` borrowing rates.
+#' @param inst_type One of `"SPOT"`, `"FUTURES"`, `"SWAP"`, or `"OPTION"`.
+#' @param inst_id_list Comma-separated instrument IDs (or `"ANY"`) for SPOT.
+#' @param inst_family_list Comma-separated instrument families (or `"ANY"`)
+#'   for non-SPOT instruments.
+#' @param date_aggr_type `"daily"` or `"monthly"`. Monthly is unavailable
+#'   for module `"6"`; daily funding-rate data requires `"ANY"`.
+#' @param begin,end Inclusive Unix timestamps in milliseconds, supplied as
+#'   digit strings. OKX currently limits each query to 10 days for daily
+#'   aggregation or 10 months for monthly aggregation. Only the UTC date
+#'   portion of each timestamp is used by OKX.
+#' @param config Optional public request options; credentials are not required.
+#' @param tz Time zone for parsing the response timestamp.
+#' @return A `data.table` with `dateAggrType`, `totalSizeMB` (numeric), `ts`
+#'   (`POSIXct`), and `details` (JSON array). Each detail includes its instrument,
+#'   date range, and `groupDetails` with file names, sizes, and download URLs.
+#'   Empty `details` means no files are available. Returns `NULL` when OKX
+#'   returns no data rows. As with other wrappers, `okxr.raw_data = TRUE`
+#'   returns the raw API response instead.
+#' @seealso [get_market_history_candles()]
+#' @export
+get_public_historical_market_data <- function(module, inst_type, date_aggr_type,
+                                              begin, end, inst_id_list = NULL,
+                                              inst_family_list = NULL,
+                                              config = NULL, tz = .okx_default_tz) {
+  module <- as.character(module)
+  if (length(module) != 1L || is.na(module) ||
+      !module %in% c("1", "2", "3", "4", "5", "6", "11")) {
+    stop("`module` must be one of 1, 2, 3, 4, 5, 6, or 11.", call. = FALSE)
+  }
+  inst_type <- match.arg(inst_type, c("SPOT", "FUTURES", "SWAP", "OPTION"))
+  date_aggr_type <- match.arg(date_aggr_type, c("daily", "monthly"))
+  if (identical(inst_type, "SPOT")) {
+    if (is.null(inst_id_list) || !is.null(inst_family_list)) {
+      stop("SPOT requires `inst_id_list` and no `inst_family_list`.", call. = FALSE)
+    }
+  } else if (is.null(inst_family_list) || !is.null(inst_id_list)) {
+    stop("Non-SPOT instruments require `inst_family_list` and no `inst_id_list`.", call. = FALSE)
+  }
+  instruments <- if (identical(inst_type, "SPOT")) inst_id_list else inst_family_list
+  if (!is.character(instruments) || length(instruments) != 1L ||
+      is.na(instruments) || !nzchar(instruments) ||
+      grepl("^,|,,|,$", instruments) ||
+      length(strsplit(instruments, ",", fixed = TRUE)[[1]]) > 10L) {
+    stop("Instrument list must be a nonempty comma-separated string of at most 10 IDs.", call. = FALSE)
+  }
+  if ("ANY" %in% strsplit(instruments, ",", fixed = TRUE)[[1]] && instruments != "ANY") {
+    stop("`ANY` must be used alone as the instrument list.", call. = FALSE)
+  }
+  if (identical(instruments, "ANY") &&
+      (!module %in% c("1", "2", "3", "11") || date_aggr_type != "daily")) {
+    stop("`ANY` is only supported for modules 1, 2, 3, or 11 with daily aggregation.", call. = FALSE)
+  }
+  if ((module == "3" && date_aggr_type == "daily" && instruments != "ANY") ||
+      (module == "6" && date_aggr_type == "monthly")) {
+    stop("Unsupported module and aggregation combination.", call. = FALSE)
+  }
+  if (module == "6" && inst_type == "OPTION" && grepl(",", instruments, fixed = TRUE)) {
+    stop("Module 6 OPTION requests accept one instrument family only.", call. = FALSE)
+  }
+  for (value in list(begin = begin, end = end)) {
+    if (!is.character(value) || length(value) != 1L ||
+        is.na(value) || !grepl("^[0-9]+$", value)) {
+      stop("`begin` and `end` must be Unix millisecond digit strings.", call. = FALSE)
+    }
+  }
+  if (as.numeric(begin) > as.numeric(end)) {
+    stop("`begin` must not exceed `end`.", call. = FALSE)
+  }
+  query_string <- .okx_build_query(
+    module = module, instType = inst_type, instIdList = inst_id_list,
+    instFamilyList = inst_family_list, dateAggrType = date_aggr_type,
+    begin = begin, end = end
+  )
+  .gets$public_historical_market_data(query_string = query_string, config = config, tz = tz)
+}
+
 #' Get underlying list
 #'
 #' Retrieve available underlyings for derivatives instruments.

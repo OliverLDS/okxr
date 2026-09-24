@@ -29,6 +29,7 @@ test_that("GET wrappers build expected query strings", {
       public_event_contract_markets = function(query_string, config, tz) query_string,
       public_mm_instrument_types = function(query_string, config, tz) query_string,
       public_delta_hedge_currencies = function(query_string, config, tz) query_string,
+      public_historical_market_data = function(query_string, config, tz) query_string,
       affiliate_invitee_list = function(query_string, config, tz) query_string,
       affiliate_invitee_detail = function(query_string, config, tz) query_string,
       public_underlying = function(query_string, config, tz) query_string,
@@ -201,6 +202,20 @@ test_that("GET wrappers build expected query strings", {
   )
   expect_equal(okxr::get_public_delta_hedge_currencies(ccy = "ETH"), "?ccy=ETH")
   expect_equal(okxr::get_public_delta_hedge_currencies(), "")
+  expect_equal(
+    okxr::get_public_historical_market_data(
+      module = "1", inst_type = "SWAP", inst_family_list = "BTC-USDT",
+      date_aggr_type = "daily", begin = "1756604295000", end = "1756777095000"
+    ),
+    "?module=1&instType=SWAP&instFamilyList=BTC-USDT&dateAggrType=daily&begin=1756604295000&end=1756777095000"
+  )
+  expect_equal(
+    okxr::get_public_historical_market_data(
+      module = "2", inst_type = "SPOT", inst_id_list = "ANY",
+      date_aggr_type = "daily", begin = "1756604295000", end = "1756777095000"
+    ),
+    "?module=2&instType=SPOT&instIdList=ANY&dateAggrType=daily&begin=1756604295000&end=1756777095000"
+  )
   expect_equal(
     okxr::get_public_underlying(inst_type = "FUTURES"),
     "?instType=FUTURES"
@@ -592,6 +607,20 @@ test_that("GET wrappers build expected query strings", {
     okxr::get_affiliate_invitee_list(period_type = "custom", config = cfg),
     "Supply both"
   )
+})
+
+test_that("historical market data rejects unsupported query combinations", {
+  base <- list(module = "1", inst_type = "SWAP", inst_family_list = "BTC-USDT",
+               date_aggr_type = "daily", begin = "1756604295000", end = "1756777095000")
+  expect_error(do.call(get_public_historical_market_data, modifyList(base, list(module = "7"))), "module")
+  expect_error(do.call(get_public_historical_market_data, modifyList(base, list(inst_family_list = "BTC-USDT,"))), "Instrument list")
+  expect_error(do.call(get_public_historical_market_data, modifyList(base, list(inst_family_list = "ANY,BTC-USDT"))), "ANY.*alone")
+  expect_error(do.call(get_public_historical_market_data, modifyList(base, list(inst_type = "SPOT"))), "SPOT requires")
+  expect_error(do.call(get_public_historical_market_data, modifyList(base, list(inst_family_list = "ANY", date_aggr_type = "monthly"))), "ANY")
+  expect_error(do.call(get_public_historical_market_data, modifyList(base, list(module = "3"))), "Unsupported")
+  expect_error(do.call(get_public_historical_market_data, modifyList(base, list(module = "6", date_aggr_type = "monthly"))), "Unsupported")
+  expect_error(do.call(get_public_historical_market_data, modifyList(base, list(begin = "1756777095001"))), "must not exceed")
+  expect_error(do.call(get_public_historical_market_data, modifyList(base, list(begin = "2025-09-01"))), "digit strings")
 })
 
 test_that("post_trade_order preserves supplied client order id", {

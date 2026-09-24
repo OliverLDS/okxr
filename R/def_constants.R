@@ -1731,6 +1731,18 @@ set_okxr_options <- function(raw_data = NULL, timeout = NULL, max_retries = NULL
     parser_mode = "named"
   ),
 
+  public_historical_market_data = list(
+    okx_path = "/api/v5/public/market-data-history",
+    parser_schema = data.frame(
+      okx = c("dateAggrType", "details", "totalSizeMB", "ts"),
+      formal = c("Date aggregation", "File groups (JSON array)",
+                 "Total size (MB)", "Response timestamp"),
+      type = c("string", "string", "numeric", "time"),
+      stringsAsFactors = FALSE
+    ),
+    parser_mode = "named"
+  ),
+
   #----public_underlying----
   public_underlying = list(
     okx_path = "/api/v5/public/underlying",
@@ -2300,6 +2312,7 @@ set_okxr_options <- function(raw_data = NULL, timeout = NULL, max_retries = NULL
   "public_event_contract_markets",
   "public_mm_instrument_types",
   "public_delta_hedge_currencies",
+  "public_historical_market_data",
   "public_underlying",
   "public_estimated_price",
   "public_delivery_exercise_history",

@@ -1,5 +1,11 @@
 # okxr news
 
+## okxr 0.5.1.9000 (development)
+
+* Added a public historical market data file-listing wrapper, including the
+  current 10-day/10-month query limits. It returns archive metadata and URLs,
+  not downloaded ZIP files.
+
 ## okxr 0.5.1
 
 * Fixed overflow when converting OKX millisecond timestamps to pagination

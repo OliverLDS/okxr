@@ -11,6 +11,7 @@ schema-based response parsing.
 GitHub repository for development versions between CRAN releases.
 
 Current GitHub release: `v0.5.1`. CRAN currently publishes `0.4.8`.
+Current development version: `0.5.1.9000`.
 
 ## Installation
 
@@ -203,6 +204,7 @@ bills <- okx_paginate(
 | public | GET | `get_public_event_contract_markets()` |
 | public | GET | `get_public_mm_instrument_types()` |
 | public | GET | `get_public_delta_hedge_currencies()` |
+| public | GET | `get_public_historical_market_data()` (historical ZIP file listings) |
 | public | GET | `get_public_underlying()` |
 | public | GET | `get_public_estimated_price()` |
 | public | GET | `get_public_estimated_settlement_info()` |

@@ -136,3 +136,26 @@ test_that("Delta hedge arrays and Affiliate page metadata survive parsing", {
   )$data_dt
   expect_equal(jsonlite::fromJSON(instrument$tradeQuoteCcyList), c("USD", "USDC"))
 })
+
+test_that("historical market data preserves nested file metadata", {
+  spec <- okxr:::.api_GET_specs$public_historical_market_data
+  expect_identical(spec$okx_path, "/api/v5/public/market-data-history")
+  expect_false(spec$auth)
+  parser <- okxr:::.make_parser(spec$parser_schema, mode = spec$parser_mode)
+  file <- list(dateTs = "1756656000000", filename = "BTC-USDT.zip",
+               sizeMB = "10.82", url = "https://static.okx.com/BTC-USDT.zip")
+  group <- list(dateRangeStart = "1756569600000", dateRangeEnd = "1756656000000",
+                groupDetails = list(file), groupSizeMB = "10.82", instFamily = "BTC-USDT",
+                instId = "", instType = "SWAP")
+  result <- parser(mock_okx_response(list(list(dateAggrType = "daily",
+                                               details = list(group), totalSizeMB = "10.82",
+                                               ts = "1756882260390"))), tz = "UTC")$data_dt
+  expect_equal(result$totalSizeMB, 10.82)
+  expect_s3_class(result$ts, "POSIXct")
+  expect_equal(jsonlite::fromJSON(result$details)$groupDetails[[1]]$url, file$url)
+
+  empty <- parser(mock_okx_response(list(list(dateAggrType = "monthly", details = list(),
+                                             totalSizeMB = "0", ts = "1756889595507"))), tz = "UTC")$data_dt
+  expect_equal(empty$totalSizeMB, 0)
+  expect_length(jsonlite::fromJSON(empty$details), 0)
+})
