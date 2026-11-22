@@ -252,7 +252,12 @@
 #' @param config A list with API credentials: \code{api_key}, \code{secret_key}, \code{passphrase}.
 #' @param tz Timezone for parsing any timestamps (default: \code{"Asia/Hong_Kong"}).
 #'
-#' @return A \code{data.frame} containing fields like order ID, client order ID, and timestamp.
+#' @return A `data.table` with one row per order result, including `ordId`,
+#'   `clOrdId`, `sCode`, `sMsg`, and `ts`. A top-level OKX success does not
+#'   guarantee per-order acceptance: inspect `sCode` (`"0"` means accepted).
+#'   Acceptance is not fill confirmation; use [get_trade_order()] or
+#'   [get_trade_fills()] to check execution. API/HTTP failures raise
+#'   `okxr_api_error`.
 #'
 #' @export
 post_trade_order <- function(

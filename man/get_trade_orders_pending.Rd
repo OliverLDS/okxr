@@ -4,19 +4,24 @@
 \alias{get_trade_orders_pending}
 \title{Get all pending trade orders}
 \usage{
-get_trade_orders_pending(config, tz = .okx_default_tz)
+get_trade_orders_pending(config, tz = .okx_default_tz, empty = "null")
 }
 \arguments{
 \item{config}{List. API credentials/config, typically containing
 `api_key`, `secret_key`, and `passphrase`. May also include `base_url`.}
 
 \item{tz}{Character. Time zone for parsing timestamps (e.g. `"Asia/Hong_Kong"`).}
+
+\item{empty}{`"null"` (default) returns `NULL` for a successful empty
+response. `"table"` returns a zero-row, schema-typed `data.table` instead.
+This applies to parsed mode; raw-data mode still returns OKX's raw `data`.}
 }
 \value{
 A `data.frame` with one row per pending order and columns following the OKX
 schema (e.g., `cTime`, `ordId`, `clOrdId`, `tag`, `instId`, `ordType`, `px`,
 `sz`, `side`, `posSide`, `tdMode`, `accFillSz`, `fillPx`, `fillSz`,
 `fillTime`, `avgPx`, `state`, `lever`, ...). Timestamp columns are `POSIXct`.
+Request failures raise `okxr_api_error`, never an empty table.
 }
 \description{
 Retrieve all currently open (unfilled) orders for your OKX account.

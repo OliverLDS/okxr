@@ -17,13 +17,18 @@
   parser <- .make_parser(api$parser_schema, mode = api$parser_mode %||% "named", endpoint = api$okx_path)
   auth <- api$auth %||% TRUE
 
-  function(query_string, tz, config, raw_data = getOption("okxr.raw_data", FALSE)) {
+  function(query_string, tz, config, raw_data = getOption("okxr.raw_data", FALSE), empty = "null") {
+    empty <- match.arg(empty, c("null", "table"))
     res <- .execute_get_action(api$okx_path, query_string, config, auth = auth)
     if (is.null(res)) {
-      return(NULL)
+      .okx_abort_api_error(
+        endpoint = api$okx_path,
+        okx_msg = "GET request returned no HTTP response.",
+        error_type = "network"
+      )
     }
 
-    parsed_res <- parser(res = res, tz = tz)
+    parsed_res <- parser(res = res, tz = tz, empty = empty)
     .okx_extract_result(parsed_res, raw_data = raw_data)
   }
 }

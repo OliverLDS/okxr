@@ -26,7 +26,8 @@
 #'   \code{attr(DT, "var_labels")} (a named character vector \code{formal} by \code{okx}).
 #'   If the response includes \code{totalPage}, the \code{total_page}
 #'   attribute contains that page count as an integer.
-#'   Returns \code{NULL} if \code{$data} is empty. API and parsing failures
+#'   Returns \code{NULL} if \code{$data} is empty by default, or a schema-typed
+#'   zero-row table when \code{empty = "table"}. API and parsing failures
 #'   raise an \code{okxr_api_error} condition.
 #'
 #' @details
@@ -52,9 +53,14 @@
 .make_parser <- function(schema, mode = c("named", "positional", "vector"), endpoint = NA_character_) {
   mode <- match.arg(mode)
 
-  function(res, tz) {
+  function(res, tz, empty = c("null", "table")) {
+    empty <- match.arg(empty)
     if (is.null(res)) {
-      return(NULL)
+      .okx_abort_api_error(
+        endpoint = endpoint,
+        okx_msg = "Response parsing failed: no HTTP response.",
+        error_type = "parsing"
+      )
     }
 
     parsed <- tryCatch(httr::content(res, as = "parsed", type = "application/json"), error = identity)
@@ -89,8 +95,39 @@
       )
     }
 
+    if (is.null(parsed$data)) {
+      .okx_abort_api_error(
+        endpoint = endpoint,
+        status_code = httr::status_code(res),
+        okx_msg = "Response parsing failed: missing OKX data field.",
+        request_id = .okx_response_header(res, c("x-request-id", "request-id")),
+        error_type = "parsing"
+      )
+    }
+
     data_list <- parsed$data
-    if (length(data_list) == 0) return(NULL)
+    if (length(data_list) == 0L) {
+      if (empty == "null") return(NULL)
+      cols <- lapply(schema$type, function(type) {
+        switch(type,
+          time = as.POSIXct(numeric(), origin = "1970-01-01", tz = tz),
+          numeric = numeric(),
+          integer = integer(),
+          logical = logical(),
+          string = character()
+        )
+      })
+      names(cols) <- schema$okx
+      if (mode == "named") cols$extra <- character()
+      DT <- data.table::as.data.table(cols)
+      if (!is.null(parsed$totalPage)) {
+        attr(DT, "total_page") <- suppressWarnings(as.integer(parsed$totalPage))
+      }
+      labels <- stats::setNames(schema$formal, schema$okx)
+      if (mode == "named") labels <- c(labels, extra = "Unrecognised OKX response fields (JSON)")
+      attr(DT, "var_labels") <- labels
+      return(list(data_raw = data_list, data_dt = DT))
+    }
 
     if (mode == "vector") {
       okx_key <- schema$okx[[1]]

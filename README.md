@@ -103,11 +103,23 @@ By default, wrappers return parsed `data.table` objects with typed columns and
 variable labels where schemas are defined. Use `set_okxr_options(raw_data = TRUE)`
 to return the raw OKX `data` payload instead.
 
-Empty API `data` payloads return `NULL`. Network failures, HTTP failures, and
+Empty API `data` payloads return `NULL` by default. For automation that needs
+to distinguish an empty success from an unavailable account, use
+`get_account_positions(config, empty = "table")` or
+`get_trade_orders_pending(config, empty = "table")`. In parsed mode, these
+return a zero-row `data.table` with the usual typed columns when OKX reports
+`code = "0"` and `data = []`; populated responses retain the same schema.
+The raw-data option still returns the raw OKX `data` payload.
+
+Network failures, HTTP failures, and
 OKX error responses raise an `okxr_api_error` condition. It retains
 `status_code`, `okx_code`, `okx_msg`, `endpoint`, and `request_id`, so callers
 can use `tryCatch()` for recovery or logging. Named API responses include an
 `extra` JSON column when OKX returns fields that are newer than the local schema.
+Order submission returns per-order `sCode`, `sMsg`, and `ordId` (and preserves a
+supplied `cl_ord_id` as `clOrdId`). A top-level success is not enough: check
+`sCode == "0"` for acceptance, then query order state or fills separately to
+confirm execution.
 
 Request timeout defaults to 10 seconds. Retries are disabled by default; enable
 them globally with `set_okxr_options(max_retries = 2)` or per request with

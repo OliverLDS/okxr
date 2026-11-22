@@ -34,7 +34,8 @@ A function with signature \code{function(res, tz)} where:
   \code{attr(DT, "var_labels")} (a named character vector \code{formal} by \code{okx}).
   If the response includes \code{totalPage}, the \code{total_page}
   attribute contains that page count as an integer.
-  Returns \code{NULL} if \code{$data} is empty. API and parsing failures
+  Returns \code{NULL} if \code{$data} is empty by default, or a schema-typed
+  zero-row table when \code{empty = "table"}. API and parsing failures
   raise an \code{okxr_api_error} condition.
 }
 \description{

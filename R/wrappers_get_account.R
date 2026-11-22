@@ -41,11 +41,15 @@ get_account_balance <- function(config, tz = .okx_default_tz) {
 #' @param config List. API credentials/config, typically containing
 #'   `api_key`, `secret_key`, and `passphrase`.
 #' @param tz Character. Time zone for parsing timestamps. Default `"Asia/Hong_Kong"`.
+#' @param empty `"null"` (default) returns `NULL` for a successful empty
+#'   response. `"table"` returns a zero-row, schema-typed `data.table` instead.
+#'   This applies to parsed mode; raw-data mode still returns OKX's raw `data`.
 #'
 #' @return
 #' A `data.frame` with columns such as `instId`, `posId`, `posSide`, `pos`,
 #' `lever`, `avgPx`, `markPx`, `upl`, `realizedPnl`, etc. Timestamps (`cTime`,
-#' `uTime`) are `POSIXct`.
+#' `uTime`) are `POSIXct`. Request failures raise `okxr_api_error`, never an
+#' empty table.
 #'
 #' @examples
 #' \dontrun{
@@ -57,8 +61,8 @@ get_account_balance <- function(config, tz = .okx_default_tz) {
 #' @seealso [get_account_balance()], [get_account_positions_history()]
 #' @note Since okxr 0.1.1
 #' @export
-get_account_positions <- function(config, tz = .okx_default_tz) {
-  .gets$account_positions(query_string = "", tz = tz, config = config)
+get_account_positions <- function(config, tz = .okx_default_tz, empty = "null") {
+  .gets$account_positions(query_string = "", tz = tz, config = config, empty = empty)
 }
 
 #' Get account position history

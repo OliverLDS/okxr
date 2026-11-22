@@ -160,6 +160,7 @@
 
   repeat {
     result <- tryCatch(perform(), error = identity)
+    if (is.null(result)) result <- simpleError("HTTP request returned no response.")
     if (!inherits(result, "error")) {
       if (!httr::http_error(result)) return(result)
       retryable <- httr::status_code(result) == 429L || httr::status_code(result) >= 500L

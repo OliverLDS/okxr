@@ -4,18 +4,23 @@
 \alias{get_account_positions}
 \title{Get account open positions}
 \usage{
-get_account_positions(config, tz = .okx_default_tz)
+get_account_positions(config, tz = .okx_default_tz, empty = "null")
 }
 \arguments{
 \item{config}{List. API credentials/config, typically containing
 `api_key`, `secret_key`, and `passphrase`.}
 
 \item{tz}{Character. Time zone for parsing timestamps. Default `"Asia/Hong_Kong"`.}
+
+\item{empty}{`"null"` (default) returns `NULL` for a successful empty
+response. `"table"` returns a zero-row, schema-typed `data.table` instead.
+This applies to parsed mode; raw-data mode still returns OKX's raw `data`.}
 }
 \value{
 A `data.frame` with columns such as `instId`, `posId`, `posSide`, `pos`,
 `lever`, `avgPx`, `markPx`, `upl`, `realizedPnl`, etc. Timestamps (`cTime`,
-`uTime`) are `POSIXct`.
+`uTime`) are `POSIXct`. Request failures raise `okxr_api_error`, never an
+empty table.
 }
 \description{
 Retrieve all currently open positions under the account.

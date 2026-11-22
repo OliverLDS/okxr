@@ -72,7 +72,12 @@ affected `Crypto-USD` spot instrument to `Crypto-USDC`, set `"USD"` to keep
 trading in USD; omitting this field defaults to the instrument quote currency.}
 }
 \value{
-A \code{data.frame} containing fields like order ID, client order ID, and timestamp.
+A `data.table` with one row per order result, including `ordId`,
+  `clOrdId`, `sCode`, `sMsg`, and `ts`. A top-level OKX success does not
+  guarantee per-order acceptance: inspect `sCode` (`"0"` means accepted).
+  Acceptance is not fill confirmation; use [get_trade_order()] or
+  [get_trade_fills()] to check execution. API/HTTP failures raise
+  `okxr_api_error`.
 }
 \description{
 Submits a trade order to the OKX exchange.
