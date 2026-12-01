@@ -1,7 +1,9 @@
 # okxr news
 
-## okxr 0.5.1.9000 (development)
+## okxr 0.5.2
 
+* Added `get_public_corporate_actions()` for dividends, splits, and other
+  corporate actions affecting stock-backed instruments.
 * Updated security-fund help and regression coverage for the 30-day record
   window, `rebalance` records, and retired fields and filters.
 * Documented direction-specific sizing for SWAP and FUTURES in long/short

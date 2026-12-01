@@ -582,6 +582,58 @@ get_public_delta_hedge_currencies <- function(ccy = NULL, config = NULL, tz = .o
   .gets$public_delta_hedge_currencies(query_string = query_string, config = config, tz = tz)
 }
 
+.okx_corporate_actions_data <- function(data) {
+  if (length(data) != 1L || !is.list(data[[1L]]) ||
+      !"events" %in% names(data[[1L]])) {
+    return(list(rows = data))
+  }
+
+  page <- data[[1L]]
+  rows <- lapply(page$events, function(event) {
+    if (is.null(event$cutoverTime) && !is.null(event$plannedCutoverAt)) {
+      # The deployed endpoint uses UTC ISO timestamps in its paginated format.
+      timestamp <- as.POSIXct(event$plannedCutoverAt, format = "%Y-%m-%dT%H:%M:%OSZ", tz = "UTC")
+      event$cutoverTime <- as.numeric(timestamp) * 1000
+    }
+    event
+  })
+  list(rows = rows, metadata = page[setdiff(names(page), "events")])
+}
+
+#' Get corporate actions for stock-backed instruments
+#'
+#' Retrieve dividends, splits, spinoffs, and other corporate actions for
+#' stocks underlying OKX instruments. A result can list multiple affected
+#' instruments even when queried by a single instrument ID.
+#'
+#' @param ticker Optional stock ticker, such as `"AAPL"`. Supply at most one
+#'   of `ticker` and `inst_id`.
+#' @param inst_id Optional OKX instrument ID, such as `"AAPL-USDT-SWAP"`.
+#' @param after Optional event ID. Return records older than this ID, excluding it.
+#' @param before Optional event ID. Return records newer than this ID, excluding it.
+#' @param limit Optional page size. OKX defaults to 20 and allows up to 100.
+#' @param config Optional public request options. Credentials are unnecessary.
+#' @param tz Time zone for the parsed cutover time.
+#' @return A `data.table` with one row per corporate action, including its
+#'   ID, type, processing status, and `cutoverTime` as `POSIXct`.
+#'   `instruments` contains JSON. `cashDividend` contains either JSON or
+#'   OKX's dividend description. Missing fields are `NA`. Paginated responses
+#'   expose page metadata, including `nextAfter` when supplied, in the
+#'   `okx_page` attribute. Returns `NULL` when there are no events. Raw mode
+#'   returns the original nonempty OKX data payload.
+#' @export
+get_public_corporate_actions <- function(ticker = NULL, inst_id = NULL,
+                                         after = NULL, before = NULL, limit = NULL,
+                                         config = NULL, tz = .okx_default_tz) {
+  if (.okx_has_value(ticker) && .okx_has_value(inst_id)) {
+    stop("Supply at most one of `ticker` and `inst_id`.", call. = FALSE)
+  }
+  query_string <- .okx_build_query(
+    ticker = ticker, instId = inst_id, after = after, before = before, limit = limit
+  )
+  .gets$public_corporate_actions(query_string = query_string, config = config, tz = tz)
+}
+
 #' Get historical market data file listings
 #'
 #' Query downloadable OKX historical data archives. This endpoint returns

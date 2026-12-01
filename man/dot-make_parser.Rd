@@ -7,7 +7,8 @@
 .make_parser(
   schema,
   mode = c("named", "positional", "vector"),
-  endpoint = NA_character_
+  endpoint = NA_character_,
+  transform_data = NULL
 )
 }
 \arguments{
@@ -19,6 +20,9 @@ and logical.}
 \code{"vector"}.}
 
 \item{endpoint}{Character endpoint path recorded on API error conditions.}
+
+\item{transform_data}{Optional function returning response rows and metadata
+as list elements `rows` and `metadata`. Raw data is preserved.}
 }
 \value{
 A function with signature \code{function(res, tz)} where:

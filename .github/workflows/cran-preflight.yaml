@@ -2,6 +2,8 @@ name: CRAN preflight
 
 on:
   workflow_dispatch:
+  push:
+    branches: ["release/**"]
 
 jobs:
   cran-preflight:
@@ -29,21 +31,31 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
           needs: check
 
-      - uses: r-lib/actions/check-r-package@v2
-        with:
-          args: 'c("--as-cran")'
-          build_args: '"--no-manual"'
-          error-on: '"never"'
-          upload-snapshots: true
+      - name: Build source tarball
+        run: |
+          mkdir -p "$RUNNER_TEMP/okxr-preflight"
+          (
+            cd "$RUNNER_TEMP/okxr-preflight"
+            R CMD build "$GITHUB_WORKSPACE"
+          )
+          mkdir -p check
+          mv "$RUNNER_TEMP/okxr-preflight"/okxr_*.tar.gz check/
 
-      - name: Upload CRAN check directory
+      - name: Run CRAN checks with PDF manual
+        working-directory: check
+        run: |
+          R CMD check --as-cran okxr_*.tar.gz
+          test -s okxr.Rcheck/okxr-manual.pdf
+
+      - name: Upload checked tarball and diagnostics
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
-          name: okxr-Rcheck
-          path: check/okxr.Rcheck
+          name: okxr-cran-preflight
+          path: |
+            check/okxr_*.tar.gz
+            check/okxr.Rcheck
           if-no-files-found: warn
           retention-days: 14

@@ -1731,6 +1731,31 @@ set_okxr_options <- function(raw_data = NULL, timeout = NULL, max_retries = NULL
     parser_mode = "named"
   ),
 
+  public_corporate_actions = list(
+    okx_path = "/api/v5/public/corporate-actions",
+    transform_data = function(data) .okx_corporate_actions_data(data),
+    parser_schema = data.frame(
+      okx = c(
+        "caEventId", "eventVersion", "underlying", "bbGlobalId", "exchange",
+        "actionType", "caClass", "dividendSize", "cashDividend", "ratioFrom",
+        "ratioTo", "status", "cutoverTime", "instruments"
+      ),
+      formal = c(
+        "Corporate action event ID", "Event version", "Underlying ticker",
+        "Bloomberg Global Identifier", "Exchange MIC", "Action type",
+        "Corporate action class", "Dividend size class", "Cash dividend (JSON)",
+        "Split ratio from", "Split ratio to", "Processing status",
+        "Planned cutover time", "Affected instruments (JSON)"
+      ),
+      type = c(
+        "string", "integer", "string", "string", "string", "string", "string",
+        "string", "string", "string", "string", "string", "time", "string"
+      ),
+      stringsAsFactors = FALSE
+    ),
+    parser_mode = "named"
+  ),
+
   public_historical_market_data = list(
     okx_path = "/api/v5/public/market-data-history",
     parser_schema = data.frame(
@@ -2312,6 +2337,7 @@ set_okxr_options <- function(raw_data = NULL, timeout = NULL, max_retries = NULL
   "public_event_contract_markets",
   "public_mm_instrument_types",
   "public_delta_hedge_currencies",
+  "public_corporate_actions",
   "public_historical_market_data",
   "public_underlying",
   "public_estimated_price",

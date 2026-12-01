@@ -12,6 +12,8 @@
 #' @param mode Parser mode: \code{"named"}, \code{"positional"}, or
 #'   \code{"vector"}.
 #' @param endpoint Character endpoint path recorded on API error conditions.
+#' @param transform_data Optional function returning response rows and metadata
+#'   as list elements `rows` and `metadata`. Raw data is preserved.
 #'
 #' @return A function with signature \code{function(res, tz)} where:
 #'   \describe{
@@ -50,7 +52,8 @@
 #' @importFrom httr content
 #' @importFrom data.table as.data.table
 #' @keywords internal
-.make_parser <- function(schema, mode = c("named", "positional", "vector"), endpoint = NA_character_) {
+.make_parser <- function(schema, mode = c("named", "positional", "vector"),
+                         endpoint = NA_character_, transform_data = NULL) {
   mode <- match.arg(mode)
 
   function(res, tz, empty = c("null", "table")) {
@@ -106,8 +109,17 @@
     }
 
     data_list <- parsed$data
+    metadata <- NULL
+    if (!is.null(transform_data)) {
+      transformed <- transform_data(data_list)
+      data_list <- transformed$rows
+      metadata <- transformed$metadata
+    }
     if (length(data_list) == 0L) {
-      if (empty == "null") return(NULL)
+      if (empty == "null") {
+        if (length(parsed$data) == 0L) return(NULL)
+        return(list(data_raw = parsed$data, data_dt = NULL))
+      }
       cols <- lapply(schema$type, function(type) {
         switch(type,
           time = as.POSIXct(numeric(), origin = "1970-01-01", tz = tz),
@@ -126,7 +138,8 @@
       labels <- stats::setNames(schema$formal, schema$okx)
       if (mode == "named") labels <- c(labels, extra = "Unrecognised OKX response fields (JSON)")
       attr(DT, "var_labels") <- labels
-      return(list(data_raw = data_list, data_dt = DT))
+      if (!is.null(metadata)) attr(DT, "okx_page") <- metadata
+      return(list(data_raw = parsed$data, data_dt = DT))
     }
 
     if (mode == "vector") {
@@ -135,7 +148,8 @@
       values <- unlist(data_list, use.names = FALSE)
       DT <- data.table::as.data.table(stats::setNames(list(as.character(values)), okx_key))
       attr(DT, "var_labels") <- stats::setNames(formal_name, okx_key)
-      return(list(data_raw = data_list, data_dt = DT))
+      if (!is.null(metadata)) attr(DT, "okx_page") <- metadata
+      return(list(data_raw = if (is.null(transform_data)) data_list else parsed$data, data_dt = DT))
     }
 
     # If it's a named single-entry, wrap in a list
@@ -247,8 +261,9 @@
     labels <- stats::setNames(col_names, okx_keys)
     if (mode == "named") labels <- c(labels, extra = "Unrecognised OKX response fields (JSON)")
     attr(DT, "var_labels") <- labels
+    if (!is.null(metadata)) attr(DT, "okx_page") <- metadata
     list(
-      data_raw = data_list,
+      data_raw = if (is.null(transform_data)) data_list else parsed$data,
       data_dt = DT
     )
   }
