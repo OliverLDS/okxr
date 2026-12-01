@@ -26,8 +26,12 @@ jobs:
 
       - uses: r-lib/actions/setup-tinytex@v2
 
-      - name: Install TinyTeX font packages for Rd manual build
-        run: tlmgr install courier inconsolata
+      - name: Install manual validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tidy texinfo
+          tlmgr install courier inconsolata makeindex
+          command -v tidy texi2dvi makeindex
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
@@ -45,6 +49,8 @@ jobs:
 
       - name: Run CRAN checks with PDF manual
         working-directory: check
+        env:
+          R_TEXI2DVICMD: texi2dvi
         run: |
           R CMD check --as-cran okxr_*.tar.gz
           test -s okxr.Rcheck/okxr-manual.pdf
