@@ -71,15 +71,16 @@ config <- list(
 
 ## USD spot pair migration
 
-OKX is migrating affected `Crypto-USD` spot instruments to `Crypto-USDC`.
-Use the new instrument ID after the announced delisting on September 30, 2026.
+OKX delisted the affected `Crypto-USD` spot instruments on September 30, 2026.
+Use the corresponding `Crypto-USDC` instrument ID in orders and queries.
+OKX does not map delisted instrument IDs to their replacements.
 If you want to keep trading with USD, explicitly pass `trade_quote_ccy = "USD"`
 when placing orders. Otherwise OKX defaults to the quote currency in the new
 instrument ID (USDC). Check `tradeQuoteCcyList` from
 `get_account_instruments()` for the account and instrument before ordering.
-Accounts that have not traded USDC instruments must first call
-`post_account_activate_usdc_trading(config = config)`; each master or
-sub-account activates separately. This call changes account state.
+Call `post_account_activate_usdc_trading(config = config)` only if OKX rejects
+an order with code `54109`. Use credentials for the affected master or
+sub-account. This call changes account state.
 
 ```r
 instruments <- get_account_instruments(
@@ -95,7 +96,7 @@ post_trade_order(
 ```
 
 The order example submits a real order; adapt it to your account and use demo
-trading when testing. See the [OKX migration notice](https://www.okx.com/docs-v5/log_en/#upcoming-changes-okx-to-migrate-usd-spot-trading-pairs).
+trading when testing. See the [OKX migration notice](https://www.okx.com/docs-v5/log_en/#2026-09-30-usd-spot-trading-pair-migration).
 
 ## Return values
 

@@ -32,7 +32,8 @@ post_trade_order(
 
 \item{side}{Order side: \code{"buy"} or \code{"sell"}.}
 
-\item{ord_type}{Order type: \code{"limit"}, \code{"market"}, etc.}
+\item{ord_type}{Order type: \code{"limit"}, \code{"market"}, etc.
+The deprecated `"elp"` value is sent to OKX as `"rpi"`.}
 
 \item{sz}{Size of the order (quantity to buy/sell).}
 
@@ -48,8 +49,8 @@ post_trade_order(
 
 \item{tag}{Optional. Tag used for identifying the strategy or bot.}
 
-\item{is_elp_taker_access}{Deprecated optional logical. Use
-`rpi_taker_access`; supplying both is an error.}
+\item{is_elp_taker_access}{Deprecated alias for `rpi_taker_access`.
+Supplying both is an error.}
 
 \item{rpi_taker_access}{Optional logical. Whether the order can take RPI
 liquidity.}
@@ -67,9 +68,9 @@ market orders.}
 
 \item{tz}{Timezone for parsing any timestamps (default: \code{"Asia/Hong_Kong"}).}
 
-\item{trade_quote_ccy}{Optional trading quote currency. When migrating an
-affected `Crypto-USD` spot instrument to `Crypto-USDC`, set `"USD"` to keep
-trading in USD; omitting this field defaults to the instrument quote currency.}
+\item{trade_quote_ccy}{Optional trading quote currency. For a migrated
+`Crypto-USDC` spot instrument, set `"USD"` to trade in USD. By default,
+OKX uses the instrument's quote currency.}
 }
 \value{
 A `data.table` with one row per order result, including `ordId`,

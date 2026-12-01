@@ -108,6 +108,26 @@ test_that("current instrument and fee schemas retain RPI fields", {
   expect_true("rpiMaker" %in% okxr:::.api_GET_specs$account_trade_fee$parser_schema$okx)
 })
 
+test_that("security fund keeps modern record types and signed transfers", {
+  response <- mock_text_response(paste0(
+    '{"code":"0","msg":"","data":[{"total":"1000","instFamily":"BTC-USD",',
+    '"instType":"SWAP","details":[',
+    '{"type":"liquidation_balance_deposit","amt":"20","ccy":"BTC","ts":"1796083200000"},',
+    '{"type":"bankruptcy_loss","amt":"-5","ccy":"BTC","ts":"1796083200000"},',
+    '{"type":"rebalance","amt":"-12.5","balance":"1000","ccy":"BTC","ts":"1796083200000"}',
+    ']}]}'
+  ))
+  spec <- okxr:::.api_GET_specs$public_insurance_fund
+  parser <- okxr:::.make_parser(spec$parser_schema, mode = spec$parser_mode)
+  result <- parser(response, tz = "UTC")$data_dt
+  records <- jsonlite::fromJSON(result$details[[1]])
+
+  expect_identical(result$total, 1000)
+  expect_identical(records$type, c("liquidation_balance_deposit", "bankruptcy_loss", "rebalance"))
+  expect_identical(records$amt[records$type == "rebalance"], "-12.5")
+  expect_false(any(c("maxBal", "maxBalTs", "decRate", "adlType") %in% names(records)))
+})
+
 test_that("Delta hedge arrays and Affiliate page metadata survive parsing", {
   delta <- okxr:::.make_parser(
     okxr:::.api_GET_specs$public_delta_hedge_currencies$parser_schema,

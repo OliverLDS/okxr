@@ -44,4 +44,7 @@ A `data.frame` with `instId`, `ccy`, `maxBuy`, and `maxSell`.
 \description{
 Retrieve the maximum order quantity allowed for one or more instruments under
 the requested trade mode.
+In long/short position mode, OKX uses direction-specific position-tier
+factors for SWAP and FUTURES. `maxBuy` and `maxSell` can differ at the same
+leverage.
 }

@@ -33,7 +33,8 @@ post_trade_order_precheck(
 
 \item{side}{Order side.}
 
-\item{ord_type}{Order type.}
+\item{ord_type}{Order type.
+The deprecated `"elp"` value is sent to OKX as `"rpi"`.}
 
 \item{sz}{Order size.}
 
@@ -57,8 +58,8 @@ post_trade_order_precheck(
 
 \item{outcome}{Optional event-contract outcome.}
 
-\item{is_elp_taker_access}{Deprecated optional logical. The RPI access
-parameter does not apply to this endpoint.}
+\item{is_elp_taker_access}{Deprecated and ignored with a warning.
+Order precheck does not support the RPI taker-access flag.}
 
 \item{slippage_pct}{Optional maximum acceptable slippage for SPOT and margin
 market orders.}

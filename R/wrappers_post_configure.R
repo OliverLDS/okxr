@@ -1,9 +1,8 @@
 #' Activate USDC spot order book trading
 #'
-#' Activate the USDC order book feature for the authenticated account before
-#' placing orders on affected `Crypto-USDC` spot instruments. Activation is
-#' account-specific; master and sub-accounts must activate separately. Accounts
-#' already trading USDC instruments do not need to call this endpoint.
+#' Activate the USDC order book feature for the authenticated account only
+#' after OKX rejects an order with code `54109`. Activation applies to the
+#' account whose credentials are supplied, including any affected sub-account.
 #'
 #' @param config A list containing API credentials for the account to activate.
 #' @param tz Time zone for parsing timestamps, if any.

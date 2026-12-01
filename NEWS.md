@@ -2,6 +2,14 @@
 
 ## okxr 0.5.1.9000 (development)
 
+* Updated security-fund help and regression coverage for the 30-day record
+  window, `rebalance` records, and retired fields and filters.
+* Documented direction-specific sizing for SWAP and FUTURES in long/short
+  position mode and aligned the USD/USDC migration and activation guidance
+  with the completed OKX rollout.
+* Translate retired ELP order inputs to RPI for single and batch placement.
+  Order precheck also translates the legacy order type and omits the
+  unsupported taker-access flag.
 * Added opt-in `empty = "table"` for open positions and pending orders, returning
   schema-typed zero-row tables on successful empty GET responses while retaining
   the default `NULL`. Missing HTTP responses or missing OKX `data` now raise
