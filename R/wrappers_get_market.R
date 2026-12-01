@@ -1009,10 +1009,14 @@ get_public_interest_rate_loan_quota <- function(ccy = NULL, vip_level = NULL, co
 #' Get security fund balance information
 #'
 #' Retrieve public insurance-fund or security-fund balance information.
+#' OKX returns records from the last 30 days. It aggregates `rebalance`
+#' transfers by day and omits days with a zero net transfer.
 #'
 #' @param inst_type Character. Instrument type, such as `"MARGIN"`, `"SWAP"`,
 #'   `"FUTURES"`, or `"OPTION"`.
-#' @param type Character or `NULL`. Fund update type filter.
+#' @param type Character or `NULL`. Filter by `"liquidation_balance_deposit"`,
+#'   `"bankruptcy_loss"`, or `"rebalance"`. `NULL` requests all three types.
+#'   OKX retired `"platform_revenue"` and `"adl"`.
 #' @param inst_family Character or `NULL`. Instrument family filter for
 #'   derivatives.
 #' @param ccy Character or `NULL`. Currency filter for margin data.
@@ -1023,8 +1027,10 @@ get_public_interest_rate_loan_quota <- function(ccy = NULL, vip_level = NULL, co
 #'   `timeout`; credentials are not required.
 #' @param tz Character. Time zone for parsing timestamps. Default `"Asia/Hong_Kong"`.
 #'
-#' @return A `data.frame` with top-level fund totals; nested per-currency detail
-#'   rows are JSON-encoded in `details`.
+#' @return A `data.table` with fund totals and JSON-encoded `details` records.
+#'   For `rebalance` records, `amt` is the signed daily net transfer between
+#'   the fund and other platform accounts. OKX no longer returns `maxBal`,
+#'   `maxBalTs`, `decRate`, or `adlType`.
 #'
 #' @export
 get_public_insurance_fund <- function(inst_type, type = NULL, inst_family = NULL, ccy = NULL, before = NULL, after = NULL, limit = NULL, config = NULL, tz = .okx_default_tz) {

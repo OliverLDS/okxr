@@ -26,7 +26,8 @@ get_account_adjust_leverage_info(
 
 \item{ccy}{Character or `NULL`. Margin currency.}
 
-\item{pos_side}{Character or `NULL`. Position side.}
+\item{pos_side}{Character or `NULL`. Specify `"long"` or `"short"` in
+long/short position mode for a direction-specific estimate.}
 
 \item{config}{List. API credentials/config.}
 
@@ -37,4 +38,6 @@ A one-row `data.frame` with estimated leverage-adjustment metrics.
 }
 \description{
 Estimate account effects under a target leverage.
+For SWAP and FUTURES in long/short position mode, `estMaxAmt` can differ by
+position side at the same target leverage.
 }

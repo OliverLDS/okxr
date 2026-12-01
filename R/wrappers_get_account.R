@@ -41,11 +41,15 @@ get_account_balance <- function(config, tz = .okx_default_tz) {
 #' @param config List. API credentials/config, typically containing
 #'   `api_key`, `secret_key`, and `passphrase`.
 #' @param tz Character. Time zone for parsing timestamps. Default `"Asia/Hong_Kong"`.
+#' @param empty `"null"` (default) returns `NULL` for a successful empty
+#'   response. `"table"` returns a zero-row, schema-typed `data.table` instead.
+#'   This applies to parsed mode; raw-data mode still returns OKX's raw `data`.
 #'
 #' @return
 #' A `data.frame` with columns such as `instId`, `posId`, `posSide`, `pos`,
 #' `lever`, `avgPx`, `markPx`, `upl`, `realizedPnl`, etc. Timestamps (`cTime`,
-#' `uTime`) are `POSIXct`.
+#' `uTime`) are `POSIXct`. Request failures raise `okxr_api_error`, never an
+#' empty table.
 #'
 #' @examples
 #' \dontrun{
@@ -57,8 +61,8 @@ get_account_balance <- function(config, tz = .okx_default_tz) {
 #' @seealso [get_account_balance()], [get_account_positions_history()]
 #' @note Since okxr 0.1.1
 #' @export
-get_account_positions <- function(config, tz = .okx_default_tz) {
-  .gets$account_positions(query_string = "", tz = tz, config = config)
+get_account_positions <- function(config, tz = .okx_default_tz, empty = "null") {
+  .gets$account_positions(query_string = "", tz = tz, config = config, empty = empty)
 }
 
 #' Get account position history
@@ -339,6 +343,9 @@ get_account_position_risk <- function(
 #'
 #' Retrieve the maximum order quantity allowed for one or more instruments under
 #' the requested trade mode.
+#' In long/short position mode, OKX uses direction-specific position-tier
+#' factors for SWAP and FUTURES. `maxBuy` and `maxSell` can differ at the same
+#' leverage.
 #'
 #' @param inst_id Character. One instrument ID or a comma-separated list of up
 #'   to five IDs in the same instrument type.
@@ -373,6 +380,9 @@ get_account_max_size <- function(inst_id, td_mode, ccy = NULL, px = NULL, levera
 #'
 #' Retrieve the maximum available buy and sell amount for an instrument under
 #' the requested trade mode.
+#' In long/short position mode, OKX uses direction-specific position-tier
+#' factors for SWAP and FUTURES. `availBuy` and `availSell` can differ at the
+#' same leverage.
 #'
 #' @param inst_id Character. One instrument ID or a comma-separated list of up
 #'   to five IDs.
@@ -487,13 +497,16 @@ get_account_bill_types <- function(type = NULL, config, tz = .okx_default_tz) {
 #' Get account leverage adjustment estimate
 #'
 #' Estimate account effects under a target leverage.
+#' For SWAP and FUTURES in long/short position mode, `estMaxAmt` can differ by
+#' position side at the same target leverage.
 #'
 #' @param inst_type Character. Instrument type: `"MARGIN"`, `"SWAP"`, or `"FUTURES"`.
 #' @param mgn_mode Character. Margin mode: `"cross"` or `"isolated"`.
 #' @param lever Character or numeric. Target leverage.
 #' @param inst_id Character or `NULL`. Instrument ID.
 #' @param ccy Character or `NULL`. Margin currency.
-#' @param pos_side Character or `NULL`. Position side.
+#' @param pos_side Character or `NULL`. Specify `"long"` or `"short"` in
+#'   long/short position mode for a direction-specific estimate.
 #' @param config List. API credentials/config.
 #' @param tz Character. Time zone for parsing timestamps. Default `"Asia/Hong_Kong"`.
 #'

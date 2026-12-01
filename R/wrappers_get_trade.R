@@ -64,12 +64,16 @@ get_trade_order <- function(inst_id, ord_id = NULL, cl_ord_id = NULL, config, tz
 #' @param config List. API credentials/config, typically containing
 #'   `api_key`, `secret_key`, and `passphrase`. May also include `base_url`.
 #' @param tz Character. Time zone for parsing timestamps (e.g. `"Asia/Hong_Kong"`).
+#' @param empty `"null"` (default) returns `NULL` for a successful empty
+#'   response. `"table"` returns a zero-row, schema-typed `data.table` instead.
+#'   This applies to parsed mode; raw-data mode still returns OKX's raw `data`.
 #'
 #' @return
 #' A `data.frame` with one row per pending order and columns following the OKX
 #' schema (e.g., `cTime`, `ordId`, `clOrdId`, `tag`, `instId`, `ordType`, `px`,
 #' `sz`, `side`, `posSide`, `tdMode`, `accFillSz`, `fillPx`, `fillSz`,
 #' `fillTime`, `avgPx`, `state`, `lever`, ...). Timestamp columns are `POSIXct`.
+#' Request failures raise `okxr_api_error`, never an empty table.
 #'
 #' @section Common errors:
 #' - HTTP 401 Unauthorized (missing/invalid credentials)
@@ -85,8 +89,8 @@ get_trade_order <- function(inst_id, ord_id = NULL, cl_ord_id = NULL, config, tz
 #' @seealso [get_trade_order()], [get_trade_orders_history_7d()]
 #' @note Since okxr 0.1.1
 #' @export
-get_trade_orders_pending <- function(config, tz = .okx_default_tz) {
-  .gets$trade_orders_pending(query_string = "", config = config, tz = tz)
+get_trade_orders_pending <- function(config, tz = .okx_default_tz, empty = "null") {
+  .gets$trade_orders_pending(query_string = "", config = config, tz = tz, empty = empty)
 }
 
 #' Get trade orders history (last 7 days)

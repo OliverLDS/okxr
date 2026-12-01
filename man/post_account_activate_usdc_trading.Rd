@@ -16,8 +16,7 @@ post_account_activate_usdc_trading(config, tz = .okx_default_tz)
   `okxr_api_error` on API or HTTP failure. Called for an account side effect.
 }
 \description{
-Activate the USDC order book feature for the authenticated account before
-placing orders on affected `Crypto-USDC` spot instruments. Activation is
-account-specific; master and sub-accounts must activate separately. Accounts
-already trading USDC instruments do not need to call this endpoint.
+Activate the USDC order book feature for the authenticated account only
+after OKX rejects an order with code `54109`. Activation applies to the
+account whose credentials are supplied, including any affected sub-account.
 }

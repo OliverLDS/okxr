@@ -261,6 +261,10 @@ test_that("GET wrappers build expected query strings", {
     "?instType=SWAP&instFamily=BTC-USD&limit=5"
   )
   expect_equal(
+    okxr::get_public_insurance_fund(inst_type = "SWAP", type = "rebalance", inst_family = "BTC-USD"),
+    "?instType=SWAP&type=rebalance&instFamily=BTC-USD"
+  )
+  expect_equal(
     okxr::get_public_convert_contract_coin(inst_id = "BTC-USD-SWAP", sz = "1", type = "1", px = "35000"),
     "?type=1&instId=BTC-USD-SWAP&sz=1&px=35000"
   )
@@ -370,6 +374,15 @@ test_that("GET wrappers build expected query strings", {
     okxr::get_account_adjust_leverage_info(inst_type = "MARGIN", mgn_mode = "isolated", lever = 3, inst_id = "BTC-USDT", config = cfg),
     "?instType=MARGIN&mgnMode=isolated&lever=3&instId=BTC-USDT"
   )
+  for (side in c("long", "short")) {
+    expect_equal(
+      okxr::get_account_adjust_leverage_info(
+        inst_type = "SWAP", mgn_mode = "cross", lever = 3,
+        inst_id = "BTC-USDT-SWAP", pos_side = side, config = cfg
+      ),
+      paste0("?instType=SWAP&mgnMode=cross&lever=3&instId=BTC-USDT-SWAP&posSide=", side)
+    )
+  }
   expect_equal(
     okxr::get_account_max_loan(mgn_mode = "cross", inst_id = "BTC-USDT", mgn_ccy = "BTC", config = cfg),
     "?mgnMode=cross&instId=BTC-USDT&mgnCcy=BTC"
@@ -655,10 +668,20 @@ test_that("post_trade_order preserves supplied client order id", {
   )
 
   expect_equal(body$clOrdId, "custom-id")
-  expect_equal(body$rpiTakerAccess, "true")
+  expect_identical(body$rpiTakerAccess, TRUE)
   expect_true(body$rpiPxRound)
   expect_equal(body$slippagePct, "0.01")
   expect_equal(body$tradeQuoteCcy, "USD")
+
+  expect_warning(
+    legacy <- okxr::post_trade_order(
+      inst_id = "BTC-USDT", td_mode = "cash", side = "buy", ord_type = "ioc",
+      sz = "1", px = "1", is_elp_taker_access = TRUE, config = cfg
+    ),
+    "is_elp_taker_access.*deprecated"
+  )
+  expect_identical(legacy$rpiTakerAccess, TRUE)
+  expect_false("isElpTakerAccess" %in% names(legacy))
 })
 
 test_that("trade wrappers enforce RPI migration rules", {
@@ -804,6 +827,29 @@ test_that("trade POST wrappers build expected request bodies", {
   expect_equal(batch_body[[1]]$clOrdId, "b15")
   expect_equal(batch_body[[2]]$clOrdId, "b16")
 
+  expect_warning(
+    legacy_batch <- okxr::post_trade_batch_orders(
+      orders = list(list(inst_id = "BTC-USDT", td_mode = "cash", side = "buy",
+                         ord_type = "elp", px = "2.15", sz = "2")),
+      config = cfg
+    ),
+    "ord_type.*deprecated"
+  )
+  expect_identical(legacy_batch[[1]]$ordType, "rpi")
+  expect_false("rpiTakerAccess" %in% names(legacy_batch[[1]]))
+
+  expect_warning(
+    legacy_flag_batch <- okxr::post_trade_batch_orders(
+      orders = list(list(inst_id = "BTC-USDT", td_mode = "cash", side = "buy",
+                         ord_type = "ioc", px = "2.15", sz = "2",
+                         is_elp_taker_access = FALSE)),
+      config = cfg
+    ),
+    "is_elp_taker_access.*deprecated"
+  )
+  expect_identical(legacy_flag_batch[[1]]$rpiTakerAccess, FALSE)
+  expect_false("isElpTakerAccess" %in% names(legacy_flag_batch[[1]]))
+
   cancel_batch_body <- okxr::post_trade_cancel_batch_orders(
     orders = list(
       list(inst_id = "BTC-USDT", ord_id = "123"),
@@ -855,6 +901,23 @@ test_that("trade POST wrappers build expected request bodies", {
   expect_equal(precheck_body$reduceOnly, "true")
   expect_equal(precheck_body$ordType, "limit")
   expect_equal(precheck_body$slippagePct, "0.02")
+
+  expect_warning(
+    precheck_legacy_flag <- okxr::post_trade_order_precheck(
+      inst_id = "BTC-USDT", td_mode = "cash", side = "buy", ord_type = "ioc",
+      sz = "2", px = "2.15", is_elp_taker_access = TRUE, config = cfg
+    ),
+    "ignored for order precheck"
+  )
+  expect_false(any(c("isElpTakerAccess", "rpiTakerAccess") %in% names(precheck_legacy_flag)))
+  expect_warning(
+    precheck_legacy_type <- okxr::post_trade_order_precheck(
+      inst_id = "BTC-USDT", td_mode = "cash", side = "buy", ord_type = "elp",
+      sz = "2", px = "2.15", config = cfg
+    ),
+    "ord_type.*deprecated"
+  )
+  expect_identical(precheck_legacy_type$ordType, "rpi")
 
   order_algo_body <- okxr::post_trade_order_algo(
     inst_id = "BTC-USDT-SWAP",

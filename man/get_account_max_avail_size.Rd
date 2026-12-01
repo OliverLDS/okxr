@@ -43,4 +43,7 @@ A `data.frame` with `instId`, `availBuy`, and `availSell`.
 \description{
 Retrieve the maximum available buy and sell amount for an instrument under
 the requested trade mode.
+In long/short position mode, OKX uses direction-specific position-tier
+factors for SWAP and FUTURES. `availBuy` and `availSell` can differ at the
+same leverage.
 }

@@ -71,15 +71,16 @@ config <- list(
 
 ## USD spot pair migration
 
-OKX is migrating affected `Crypto-USD` spot instruments to `Crypto-USDC`.
-Use the new instrument ID after the announced delisting on September 30, 2026.
+OKX delisted the affected `Crypto-USD` spot instruments on September 30, 2026.
+Use the corresponding `Crypto-USDC` instrument ID in orders and queries.
+OKX does not map delisted instrument IDs to their replacements.
 If you want to keep trading with USD, explicitly pass `trade_quote_ccy = "USD"`
 when placing orders. Otherwise OKX defaults to the quote currency in the new
 instrument ID (USDC). Check `tradeQuoteCcyList` from
 `get_account_instruments()` for the account and instrument before ordering.
-Accounts that have not traded USDC instruments must first call
-`post_account_activate_usdc_trading(config = config)`; each master or
-sub-account activates separately. This call changes account state.
+Call `post_account_activate_usdc_trading(config = config)` only if OKX rejects
+an order with code `54109`. Use credentials for the affected master or
+sub-account. This call changes account state.
 
 ```r
 instruments <- get_account_instruments(
@@ -95,7 +96,7 @@ post_trade_order(
 ```
 
 The order example submits a real order; adapt it to your account and use demo
-trading when testing. See the [OKX migration notice](https://www.okx.com/docs-v5/log_en/#upcoming-changes-okx-to-migrate-usd-spot-trading-pairs).
+trading when testing. See the [OKX migration notice](https://www.okx.com/docs-v5/log_en/#2026-09-30-usd-spot-trading-pair-migration).
 
 ## Return values
 
@@ -103,11 +104,23 @@ By default, wrappers return parsed `data.table` objects with typed columns and
 variable labels where schemas are defined. Use `set_okxr_options(raw_data = TRUE)`
 to return the raw OKX `data` payload instead.
 
-Empty API `data` payloads return `NULL`. Network failures, HTTP failures, and
+Empty API `data` payloads return `NULL` by default. For automation that needs
+to distinguish an empty success from an unavailable account, use
+`get_account_positions(config, empty = "table")` or
+`get_trade_orders_pending(config, empty = "table")`. In parsed mode, these
+return a zero-row `data.table` with the usual typed columns when OKX reports
+`code = "0"` and `data = []`; populated responses retain the same schema.
+The raw-data option still returns the raw OKX `data` payload.
+
+Network failures, HTTP failures, and
 OKX error responses raise an `okxr_api_error` condition. It retains
 `status_code`, `okx_code`, `okx_msg`, `endpoint`, and `request_id`, so callers
 can use `tryCatch()` for recovery or logging. Named API responses include an
 `extra` JSON column when OKX returns fields that are newer than the local schema.
+Order submission returns per-order `sCode`, `sMsg`, and `ordId` (and preserves a
+supplied `cl_ord_id` as `clOrdId`). A top-level success is not enough: check
+`sCode == "0"` for acceptance, then query order state or fills separately to
+confirm execution.
 
 Request timeout defaults to 10 seconds. Retries are disabled by default; enable
 them globally with `set_okxr_options(max_retries = 2)` or per request with

@@ -20,7 +20,9 @@ get_public_insurance_fund(
 \item{inst_type}{Character. Instrument type, such as `"MARGIN"`, `"SWAP"`,
 `"FUTURES"`, or `"OPTION"`.}
 
-\item{type}{Character or `NULL`. Fund update type filter.}
+\item{type}{Character or `NULL`. Filter by `"liquidation_balance_deposit"`,
+`"bankruptcy_loss"`, or `"rebalance"`. `NULL` requests all three types.
+OKX retired `"platform_revenue"` and `"adl"`.}
 
 \item{inst_family}{Character or `NULL`. Instrument family filter for
 derivatives.}
@@ -39,9 +41,13 @@ derivatives.}
 \item{tz}{Character. Time zone for parsing timestamps. Default `"Asia/Hong_Kong"`.}
 }
 \value{
-A `data.frame` with top-level fund totals; nested per-currency detail
-  rows are JSON-encoded in `details`.
+A `data.table` with fund totals and JSON-encoded `details` records.
+  For `rebalance` records, `amt` is the signed daily net transfer between
+  the fund and other platform accounts. OKX no longer returns `maxBal`,
+  `maxBalTs`, `decRate`, or `adlType`.
 }
 \description{
 Retrieve public insurance-fund or security-fund balance information.
+OKX returns records from the last 30 days. It aggregates `rebalance`
+transfers by day and omits days with a zero net transfer.
 }

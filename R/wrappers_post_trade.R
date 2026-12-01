@@ -42,6 +42,18 @@
       "`is_elp_taker_access` is deprecated; use `rpi_taker_access` instead.",
       call. = FALSE
     )
+    rpi_taker_access <- is_elp_taker_access
+  }
+  if (!is.null(rpi_taker_access)) {
+    access <- tolower(as.character(rpi_taker_access))
+    if (length(access) != 1L || !access %in% c("true", "false")) {
+      stop("`rpi_taker_access` must be TRUE or FALSE.", call. = FALSE)
+    }
+    rpi_taker_access <- access == "true"
+  }
+  if (identical(ord_type, "elp")) {
+    warning('`ord_type = "elp"` is deprecated; use "rpi" instead.', call. = FALSE)
+    ord_type <- "rpi"
   }
   if (!is.null(speed_bump)) {
     warning(
@@ -71,8 +83,7 @@
     pxVol = px_vol,
     speedBump = NULL,
     outcome = outcome,
-    isElpTakerAccess = if (is.null(is_elp_taker_access)) NULL else tolower(as.character(is_elp_taker_access)),
-    rpiTakerAccess = if (is.null(rpi_taker_access)) NULL else tolower(as.character(rpi_taker_access)),
+    rpiTakerAccess = rpi_taker_access,
     rpiPxRound = rpi_px_round,
     slippagePct = slippage_pct
   ))
@@ -228,6 +239,7 @@
 #' @param td_mode Trade mode: \code{"cross"} or \code{"isolated"}.
 #' @param side Order side: \code{"buy"} or \code{"sell"}.
 #' @param ord_type Order type: \code{"limit"}, \code{"market"}, etc.
+#'   The deprecated `"elp"` value is sent to OKX as `"rpi"`.
 #' @param sz Size of the order (quantity to buy/sell).
 #' @param pos_side Optional. Position side: \code{"long"} or \code{"short"}.
 #' @param px Optional. Price (required for limit orders).
@@ -235,8 +247,8 @@
 #' @param tgt_ccy Optional. Quote currency (e.g., \code{"base"}, \code{"quote"}).
 #' @param cl_ord_id Optional. Custom client order ID (auto-generated if NULL).
 #' @param tag Optional. Tag used for identifying the strategy or bot.
-#' @param is_elp_taker_access Deprecated optional logical. Use
-#'   `rpi_taker_access`; supplying both is an error.
+#' @param is_elp_taker_access Deprecated alias for `rpi_taker_access`.
+#'   Supplying both is an error.
 #' @param rpi_taker_access Optional logical. Whether the order can take RPI
 #'   liquidity.
 #' @param rpi_px_round Optional logical. Whether an invalid RPI maker price is
@@ -246,13 +258,18 @@
 #'   Smaller orders are rejected by OKX with code `54051`.
 #' @param slippage_pct Optional maximum acceptable slippage for SPOT and margin
 #'   market orders.
-#' @param trade_quote_ccy Optional trading quote currency. When migrating an
-#'   affected `Crypto-USD` spot instrument to `Crypto-USDC`, set `"USD"` to keep
-#'   trading in USD; omitting this field defaults to the instrument quote currency.
+#' @param trade_quote_ccy Optional trading quote currency. For a migrated
+#'   `Crypto-USDC` spot instrument, set `"USD"` to trade in USD. By default,
+#'   OKX uses the instrument's quote currency.
 #' @param config A list with API credentials: \code{api_key}, \code{secret_key}, \code{passphrase}.
 #' @param tz Timezone for parsing any timestamps (default: \code{"Asia/Hong_Kong"}).
 #'
-#' @return A \code{data.frame} containing fields like order ID, client order ID, and timestamp.
+#' @return A `data.table` with one row per order result, including `ordId`,
+#'   `clOrdId`, `sCode`, `sMsg`, and `ts`. A top-level OKX success does not
+#'   guarantee per-order acceptance: inspect `sCode` (`"0"` means accepted).
+#'   Acceptance is not fill confirmation; use [get_trade_order()] or
+#'   [get_trade_fills()] to check execution. API/HTTP failures raise
+#'   `okxr_api_error`.
 #'
 #' @export
 post_trade_order <- function(
@@ -509,6 +526,7 @@ post_trade_amend_batch_orders <- function(
 #' @param td_mode Trade mode.
 #' @param side Order side.
 #' @param ord_type Order type.
+#'   The deprecated `"elp"` value is sent to OKX as `"rpi"`.
 #' @param sz Order size.
 #' @param ccy Optional margin currency.
 #' @param cl_ord_id Optional client order ID.
@@ -520,8 +538,8 @@ post_trade_amend_batch_orders <- function(
 #' @param attach_algo_ords Optional attached TP/SL list.
 #' @param speed_bump Deprecated. Ignored by OKX and not sent by `okxr`.
 #' @param outcome Optional event-contract outcome.
-#' @param is_elp_taker_access Deprecated optional logical. The RPI access
-#'   parameter does not apply to this endpoint.
+#' @param is_elp_taker_access Deprecated and ignored with a warning.
+#'   Order precheck does not support the RPI taker-access flag.
 #' @param slippage_pct Optional maximum acceptable slippage for SPOT and margin
 #'   market orders.
 #' @param config A list with API credentials.
@@ -530,6 +548,9 @@ post_trade_amend_batch_orders <- function(
 #' @return A `data.frame` with projected account metrics after the precheck.
 #' @export
 post_trade_order_precheck <- function(inst_id, td_mode, side, ord_type, sz, ccy = NULL, cl_ord_id = NULL, tag = NULL, pos_side = NULL, px = NULL, reduce_only = NULL, tgt_ccy = NULL, attach_algo_ords = NULL, speed_bump = NULL, outcome = NULL, is_elp_taker_access = NULL, slippage_pct = NULL, config, tz = .okx_default_tz) {
+  if (!is.null(is_elp_taker_access)) {
+    warning("`is_elp_taker_access` is deprecated and ignored for order precheck.", call. = FALSE)
+  }
   body_list <- .okx_trade_order_body(
     inst_id = inst_id,
     td_mode = td_mode,
@@ -546,7 +567,6 @@ post_trade_order_precheck <- function(inst_id, td_mode, side, ord_type, sz, ccy 
     attach_algo_ords = attach_algo_ords,
     speed_bump = speed_bump,
     outcome = outcome,
-    is_elp_taker_access = is_elp_taker_access,
     slippage_pct = slippage_pct
   )
   .posts$trade_order_precheck(body_list = body_list, tz = tz, config = config)
